@@ -134,7 +134,7 @@ body{background:#fff;color:#111}
 <main>
 <section class="card">
 <h2><span class="step">1</span>廠商</h2>
-<p class="hint">填廠商公司名或統一編號都可以。輸入統編後按「查商工登記」，會直接開啟經濟部商工登記公示資料中該公司的登記頁面，確認公司全名後填回來即可。</p>
+<p class="hint">填廠商公司名或統一編號都可以。輸入統編後按「查詢」，會自動帶入廠商名稱。</p>
 <div class="field">
 <label for="vendorName">廠商名稱（公司全名）</label>
 <input id="vendorName" type="text" placeholder="例：○○股份有限公司" autocomplete="off">
@@ -143,10 +143,12 @@ body{background:#fff;color:#111}
 <label for="banNo">統一編號（8 碼）</label>
 <div class="banrow">
 <input id="banNo" type="text" inputmode="numeric" maxlength="8" placeholder="例：16151427" autocomplete="off">
-<a class="lookupbtn" id="lookupBtn" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">查商工登記 ↗</a>
+<button type="button" class="lookupbtn" id="banQueryBtn">查詢</button>
+<a class="lookupbtn" id="lookupBtn" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">商工登記 ↗</a>
 </div>
 <p class="warn" id="banWarn">這個統編的檢查碼對不起來，可能打錯一位數，請再確認一下（仍可按查詢）。</p>
-<p class="hint" style="margin:8px 0 0">查無資料時（例如行號），或只知道公司名，請到<a class="minilink" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">經濟部商工登記公示資料查詢首頁 ↗</a>用名稱或統編搜尋。</p>
+<p class="ocrstatus" id="banStatus"></p>
+<p class="hint" style="margin:8px 0 0">查不到時，請到<a class="minilink" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">經濟部商工登記公示資料查詢首頁 ↗</a>用名稱或統編搜尋。</p>
 </div>
 <div class="cardphoto">
 <label for="cardPhoto">上傳名片照片，自動辨識填入</label>
@@ -167,6 +169,13 @@ body{background:#fff;color:#111}
 <button type="button" data-v="優化">優化</button>
 <button type="button" data-v="續租">續租</button>
 </div>
+<div class="field" id="usedInvoiceWrap" style="display:none;margin-top:12px;margin-bottom:0">
+<label>中古車發票</label>
+<div class="seg" id="usedInvoice">
+<button type="button" data-v="有發票">有發票</button>
+<button type="button" data-v="無發票（國都）">無發票（國都）</button>
+</div>
+</div>
 </section>
 
 <section class="card">
@@ -178,13 +187,13 @@ body{background:#fff;color:#111}
 <div class="results" id="results" role="listbox"></div>
 </div>
 <div class="searchwrap">
-<label for="priceQ">依售價找車（老闆只說售價多少萬時用這個）</label>
-<div class="unit"><input id="priceQ" type="number" inputmode="decimal" step="1" placeholder="例：120（找售價接近 120 萬的車款）"><span>萬</span></div>
+<label for="priceQ">依售價找車</label>
+<div class="unit"><input id="priceQ" type="number" inputmode="decimal" step="1"><span>萬</span></div>
 <div class="results" id="priceResults" role="listbox"></div>
 </div>
 <div class="field">
 <label for="carClass">車輛階級／需求備註（選填）</label>
-<input id="carClass" type="text" placeholder="例：中型休旅、售價約 120 萬階級" autocomplete="off">
+<input id="carClass" type="text" autocomplete="off">
 </div>
 <div class="grid3">
 <div class="field"><label for="brand">車廠牌</label><select id="brand"></select></div>
@@ -219,7 +228,7 @@ body{background:#fff;color:#111}
 
 <section class="card">
 <h2><span class="step">5</span>成本與利率</h2>
-<p class="hint">車商價格：折扣折萬或折 % 填一個就好，車商賣價會自動帶出；也可以直接填車商賣價。配件可以多項，車體配件、整備費、佣金分開填，沒有的填 0。</p>
+<p class="hint">車商價格：折扣折萬或折 % 填一個就好，車商賣價會自動帶出；也可以直接填車商賣價。配件、配件多抓、車體配件、整備費、佣金分開填，沒有的填 0。</p>
 <div class="grid3">
 <div class="field">
 <label for="discWan">折扣金額（折萬）</label>
@@ -234,10 +243,15 @@ body{background:#fff;color:#111}
 <div class="unit"><input id="dealerPrice" type="number" inputmode="decimal" step="0.1" placeholder="自動帶出或直接填"><span>萬</span></div>
 </div>
 </div>
+<div class="grid2">
 <div class="field">
-<label>配件（可多項）</label>
-<div id="accRows"></div>
-<button type="button" class="lookupbtn" id="addAcc" style="margin-top:8px">＋ 新增配件</button>
+<label for="accWan">配件</label>
+<div class="unit"><input id="accWan" type="number" inputmode="decimal" step="0.1" placeholder="0"><span>萬</span></div>
+</div>
+<div class="field">
+<label for="accExtraWan">配件多抓</label>
+<div class="unit"><input id="accExtraWan" type="number" inputmode="decimal" step="0.1" placeholder="0"><span>萬</span></div>
+</div>
 </div>
 <div class="grid3">
 <div class="field">
@@ -382,19 +396,6 @@ $('trim').addEventListener('change',syncDealerPrice);
 $('series').addEventListener('change',()=>setTimeout(syncDealerPrice,0));
 $('brand').addEventListener('change',()=>setTimeout(syncDealerPrice,0));
 
-/* accessories: multiple rows */
-function addAccRow(name,amt){
-const row=document.createElement('div'); row.className='accrow';
-row.innerHTML='<input type="text" class="accName" placeholder="配件名稱（例：隔熱紙）" autocomplete="off">'
-+'<div class="unit"><input type="number" class="accAmt" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>'
-+'<button type="button" class="rmacc" aria-label="刪除這一項">✕</button>';
-if(name)row.querySelector('.accName').value=name;
-if(amt)row.querySelector('.accAmt').value=amt;
-row.querySelector('.rmacc').addEventListener('click',()=>row.remove());
-$('accRows').appendChild(row);
-}
-$('addAcc').addEventListener('click',()=>addAccRow());
-addAccRow();
 
 /* segmented controls */
 function seg(id,key){
@@ -417,6 +418,32 @@ b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
 segMulti('category');
 segMulti('leaseType');
 segMulti('term');
+
+/* used car: invoice sub-option shows only when 中古車 selected */
+function syncUsedInvoice(){
+const on=selected('category').includes('中古車');
+$('usedInvoiceWrap').style.display=on?'block':'none';
+}
+document.querySelectorAll('#category button').forEach(b=>b.addEventListener('click',syncUsedInvoice));
+seg('usedInvoice','usedInvoice');
+syncUsedInvoice();
+
+/* vendor: query company name by 統編 (g0v mirror of 經濟部商工登記資料, CORS-open) */
+$('banQueryBtn').addEventListener('click',async()=>{
+const ban=$('banNo').value.trim(), st=$('banStatus');
+const say=(m,err)=>{st.textContent=m;st.className='ocrstatus show'+(err?' err':'');};
+if(ban.length!==8){say('請先輸入 8 碼統一編號。',true);return}
+say('查詢中…');
+try{
+const r=await fetch('https://company.g0v.ronny.tw/api/show/'+ban);
+const j=await r.json();
+const d=j.data||{};
+const name=d['公司名稱']||d['商業名稱']||d['名稱']||'';
+if(name){$('vendorName').value=name;say('已帶入廠商名稱：'+name);}
+else say('查不到這家公司，請確認統編，或用右邊「商工登記」連結查詢。',true);
+}catch(e){say('查詢失敗（網路問題），請用右邊「商工登記」連結查詢後手動填。',true);}
+});
+
 function selected(id){
 return [...$(id).querySelectorAll('button.on')].map(b=>b.dataset.v);
 }
@@ -562,6 +589,7 @@ const lines=[
 ...($('banNo').value.trim().length===8?['商工登記資料：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim()]:[]),
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
 '案件分類：'+(cats.length?cats.join('、'):'未選'),
+...(cats.includes('中古車')?['中古車發票：'+(selected('usedInvoice')[0]||'未選')]:[]),
 '車廠牌：'+b.b+(b.a?'（'+b.a+'）':''),
 '車型：'+s.n+' '+t[0],
 priceLabel+'：'+priceText(t),
@@ -573,7 +601,8 @@ priceLabel+'：'+priceText(t),
 '租賃類型：'+(types.length?types.join('、'):'未選'),
 '期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
 ...(combos.length>1?['需報價組合（共 '+combos.length+' 種）：'+combos.join('、')]:[]),
-...(()=>{const rows=[...document.querySelectorAll('.accrow')].map(r=>({n:r.querySelector('.accName').value.trim(),a:r.querySelector('.accAmt').value.trim()})).filter(r=>r.n||r.a);return rows.length?rows.map(r=>'配件：'+(r.n||'未命名')+' '+(r.a?'NT$ '+fmt(+r.a):'金額未填')):['配件：未填'];})(),
+'配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填'),
+'配件多抓：'+($('accExtraWan').value.trim()?$('accExtraWan').value.trim()+' 萬':'未填'),
 '車體配件：'+amountText('bodyAccCost'),
 '整備費：'+amountText('prepCost'),
 '佣金：'+amountText('commCost'),
