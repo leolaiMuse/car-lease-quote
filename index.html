@@ -452,9 +452,13 @@ segMulti('term');
 /* pure lease: mileage limit shows only when 純租 selected */
 window._splitVals=window._splitVals||{};
 function costGroups(){
+const cats=selected('category'), types=selected('leaseType');
+if(cats.length&&types.length){
 const groups=[];
-selected('category').forEach(c=>selected('leaseType').forEach(ty=>groups.push(c+'・'+ty)));
+cats.forEach(c=>types.forEach(ty=>groups.push(c+'・'+ty)));
 return groups;
+}
+return cats.length?cats.slice():types.slice();
 }
 function splitActive(){
 return costGroups().length>1&&$('splitCost').checked;
@@ -466,12 +470,12 @@ if($('splitCostWrap').dataset.key===key)return;
 $('splitCostWrap').dataset.key=key;
 $('splitCostWrap').innerHTML=groups.map(g=>{
 const v=window._splitVals[g]||{};
-return '<p class="hint" style="margin:0 0 8px"><b>'+g+'成本</b></p>'
+return '<div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><p class="hint" style="margin:0 0 8px"><b>'+g+'成本</b></p>'
 +'<div class="grid3">'
 +'<div class="field"><label>配件</label><div class="unit"><input class="split-input" data-g="'+g+'" data-f="acc" type="number" inputmode="decimal" step="0.1" value="'+(v.acc||'')+'"><span>萬</span></div></div>'
 +'<div class="field"><label>配件多抓</label><div class="unit"><input class="split-input" data-g="'+g+'" data-f="extra" type="number" inputmode="decimal" step="0.1" value="'+(v.extra||'')+'"><span>萬</span></div></div>'
 +'<div class="field"><label>IRR</label><div class="unit"><input class="split-input" data-g="'+g+'" data-f="irr" type="number" inputmode="decimal" step="0.01" value="'+(v.irr||'')+'"><span>%</span></div></div>'
-+'</div>';
++'</div></div>';
 }).join('');
 document.querySelectorAll('.split-input').forEach(el=>el.addEventListener('input',()=>{
 window._splitVals[el.dataset.g]=window._splitVals[el.dataset.g]||{};
