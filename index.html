@@ -151,6 +151,10 @@ body{background:#fff;color:#111}
 <div class="vinfo" id="vendorInfo" style="display:none;margin-top:8px"></div>
 <p class="hint" style="margin:8px 0 0">查不到時，請到<a class="minilink" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">經濟部商工登記公示資料查詢首頁 ↗</a>用名稱或統編搜尋。</p>
 </div>
+<div class="field">
+<label for="plateNo">車牌號碼</label>
+<input id="plateNo" type="text" autocomplete="off">
+</div>
 <div class="cardphoto">
 <label for="cardPhoto">上傳名片照片，自動辨識填入</label>
 <input id="cardPhoto" type="file" accept="image/*">
@@ -443,8 +447,12 @@ const say=(m,err)=>{st.textContent=m;st.className='ocrstatus show'+(err?' err':'
 if(ban.length!==8){say('請先輸入 8 碼統一編號。',true);return}
 say('查詢中…');
 try{
-const r=await fetch('https://company.g0v.ronny.tw/api/show/'+ban);
-const j=await r.json();
+let j=null,lastErr=null;
+for(let i=0;i<3&&!j;i++){
+try{const r=await fetch('https://company.g0v.ronny.tw/api/show/'+ban);j=await r.json();}
+catch(e){lastErr=e;await new Promise(res=>setTimeout(res,800));}
+}
+if(!j)throw lastErr||new Error('fetch failed');
 const d=j.data||{};
 const name=d['公司名稱']||d['商業名稱']||d['名稱']||'';
 if(name){$('vendorName').value=name;say('已帶入廠商名稱：'+name);
@@ -603,6 +611,7 @@ const lines=[
 '統一編號：'+($('banNo').value.trim()||'未填'),
 ...(window._vendorBoss?['負責人：'+window._vendorBoss]:[]),
 ...(window._vendorCap?['實收資本額：NT$ '+window._vendorCap]:[]),
+...($('plateNo').value.trim()?['車牌號碼：'+$('plateNo').value.trim()]:[]),
 ...($('banNo').value.trim().length===8?['商工登記資料：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim()]:[]),
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
 '案件分類：'+(cats.length?cats.join('、'):'未選'),
