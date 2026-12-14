@@ -201,7 +201,7 @@ body{background:#fff;color:#111}
 
 <section class="card">
 <h2><span class="step">3</span>案件分類</h2>
-<p class="hint">新車、中古車、優化、續租可以複選（再點一次取消），例如新車和中古車都報。</p>
+<p class="hint">＊必填，至少選一項。新車、中古車、優化、續租可以複選（再點一次取消），例如新車和中古車都報。</p>
 <div class="seg cat multi" id="category">
 <button type="button" data-v="新車" class="on">新車</button>
 <button type="button" data-v="中古車">中古車</button>
@@ -623,6 +623,11 @@ const v=$(id).value.trim();
 return v===''?'未填':v+'%';
 }
 $('goBtn').addEventListener('click',()=>{
+if(!selected('category').length){
+alert('案件分類是必填，請至少選一項（可複選）再送出。');
+$('category').scrollIntoView({behavior:'smooth',block:'center'});
+return;
+}
 if(selected('leaseType').includes('純租')&&!$('mileage').value){
 alert('純租限駛里程是必填，請先選擇里程再送出。');
 $('mileage').scrollIntoView({behavior:'smooth',block:'center'});
