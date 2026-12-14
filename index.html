@@ -645,37 +645,34 @@ if(combos.length>1){
 comboLines.push('需報價組合（共 '+combos.length+' 種）：');
 cats.forEach(c=>types.forEach(ty=>comboLines.push(c+'・'+ty+'：'+terms.map(tm=>tm+'期').join('、'))));
 }
+const discParts=[];
+if($('discWan').value.trim())discParts.push('折 '+$('discWan').value.trim()+' 萬');
+if($('discPct').value.trim())discParts.push('折 '+$('discPct').value.trim()+'%');
+const mileParts=[];
+if(types.includes('租購')&&$('mileageBuy').value)mileParts.push('租購限駛里程：'+$('mileageBuy').value+' 公里／年');
+if(types.includes('純租'))mileParts.push('純租限駛里程：'+($('mileage').value?$('mileage').value+' 公里／年':'未選'));
+const vendorExtra=[];
+if(window._vendorBoss)vendorExtra.push('負責人：'+window._vendorBoss);
+if(window._vendorCap)vendorExtra.push('實收資本額：NT$ '+window._vendorCap);
+const plateParts=[];
+if($('plateNo').value.trim())plateParts.push('車牌號碼：'+$('plateNo').value.trim());
 const lines=[
 '【報價條件】',
-'廠商名稱：'+($('vendorName').value.trim()||'未填'),
-'統一編號：'+($('banNo').value.trim()||'未填'),
-...(window._vendorBoss?['負責人：'+window._vendorBoss]:[]),
-...(window._vendorCap?['實收資本額：NT$ '+window._vendorCap]:[]),
-...($('plateNo').value.trim()?['車牌號碼：'+$('plateNo').value.trim()]:[]),
-...($('banNo').value.trim().length===8?['商工登記資料：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim()]:[]),
+'廠商名稱：'+($('vendorName').value.trim()||'未填')+'　統一編號：'+($('banNo').value.trim()||'未填')+($('banNo').value.trim().length===8?'　商工登記：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim():''),
+...(vendorExtra.length?[vendorExtra.join('　')]:[]),
+...(plateParts.length?[plateParts.join('　')]:[]),
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
-'案件分類：'+(cats.length?cats.join('、'):'未選'),
-...(cats.includes('中古車')?['中古車發票：'+(selected('usedInvoice')[0]||'未選')]:[]),
-'車廠牌：'+(b?b.b+(b.a?'（'+b.a+'）':''):'未填'),
-'車型：'+((s&&t)?s.n+' '+t[0]:'未填'),
-priceLabel+'：'+(t?priceText(t):'未填'),
-'排氣量：'+(t?ccText(t):'未填'),
+'案件分類：'+(cats.length?cats.join('、'):'未選')+(cats.includes('中古車')?'（中古車發票：'+(selected('usedInvoice')[0]||'未選')+'）':''),
+'車廠牌：'+(b?b.b+(b.a?'（'+b.a+'）':''):'未填')+'　車型：'+((s&&t)?s.n+' '+t[0]:'未填')+'、'+priceLabel+'：'+(t?priceText(t):'未填')+'、排氣量：'+(t?ccText(t):'未填'),
 ...($('carClass').value.trim()?['車輛階級／需求：'+$('carClass').value.trim()]:[]),
-...($('discWan').value.trim()?['折扣：折 '+$('discWan').value.trim()+' 萬']:[]),
-...($('discPct').value.trim()?['折扣：折 '+$('discPct').value.trim()+'%']:[]),
+'折扣：'+(discParts.length?discParts.join('、'):'未填'),
 '車商賣價：'+($('dealerPrice').value.trim()?$('dealerPrice').value.trim()+' 萬（NT$ '+fmt(Math.round(parseFloat($('dealerPrice').value)*10000))+'）':'未填'),
-'租賃類型：'+(types.length?types.join('、'):'未選'),
-...(types.includes('純租')?['純租限駛里程：'+($('mileage').value?$('mileage').value+' 公里／年':'未選')]:[]),
-...(types.includes('租購')&&$('mileageBuy').value?['租購限駛里程：'+$('mileageBuy').value+' 公里／年']:[]),
-'期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
+'租賃類型：'+(types.length?types.join('、'):'未選')+'　期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
+...(mileParts.length?[mileParts.join('　')]:[]),
 ...comboLines,
-'配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填'),
-'配件多抓：'+($('accExtraWan').value.trim()?$('accExtraWan').value.trim()+' 萬':'未填'),
-'車體配件：'+amountText('bodyAccCost'),
-'整備費：'+amountText('prepCost'),
-'佣金：'+amountText('commCost'),
-'保證金：'+pctText('depPct'),
-'IRR：'+pctText('irr'),
+'配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填')+'　配件多抓：'+($('accExtraWan').value.trim()?$('accExtraWan').value.trim()+' 萬':'未填'),
+'車體配件：'+amountText('bodyAccCost')+'　整備費：'+amountText('prepCost')+'　佣金：'+amountText('commCost'),
+'保證金：'+pctText('depPct')+'　IRR：'+pctText('irr'),
 ...($('quoteNote').value.trim()?['報價單備註：'+$('quoteNote').value.trim()]:[]),
 ];
 $('summaryText').textContent=lines.join('\n');
