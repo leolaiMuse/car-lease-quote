@@ -488,6 +488,11 @@ $('commonAcc').style.display=on?'none':'';
 $('commonIrr').style.display=on?'none':'';
 }
 $('splitCost').addEventListener('change',syncSplit);
+function syncMileage(){
+$('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
+$('mileageBuyWrap').style.display=selected('leaseType').includes('租購')?'block':'none';
+syncSplit();
+}
 document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
 syncMileage();
 
