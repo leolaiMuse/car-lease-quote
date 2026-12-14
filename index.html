@@ -146,20 +146,6 @@ body{background:#fff;color:#111}
 <p class="warn" id="banWarn">這個統編的檢查碼對不起來，可能打錯一位數，請再確認一下（仍可按查詢）。</p>
 <p class="hint" style="margin:8px 0 0">查無資料時（例如行號），或只知道公司名，請到<a class="minilink" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">經濟部商工登記公示資料查詢首頁 ↗</a>用名稱或統編搜尋。</p>
 </div>
-<div class="grid2">
-<div class="field">
-<label for="contactName">聯絡人</label>
-<input id="contactName" type="text" placeholder="例：王小明 經理" autocomplete="off">
-</div>
-<div class="field">
-<label for="contactPhone">電話</label>
-<input id="contactPhone" type="tel" placeholder="例：0912-345-678" autocomplete="off">
-</div>
-</div>
-<div class="field">
-<label for="contactEmail">Email</label>
-<input id="contactEmail" type="email" placeholder="例：name@company.com.tw" autocomplete="off">
-</div>
 <div class="cardphoto">
 <label for="cardPhoto">上傳名片照片，自動辨識填入</label>
 <input id="cardPhoto" type="file" accept="image/*">
@@ -447,9 +433,6 @@ const got=parseCardText(data.text||'');
 const filled=[];
 if(fillIfEmpty('banNo',got.ban))filled.push('統一編號');
 if(fillIfEmpty('vendorName',got.company))filled.push('廠商名稱');
-if(fillIfEmpty('contactName',got.contact))filled.push('聯絡人');
-if(fillIfEmpty('contactPhone',got.phone))filled.push('電話');
-if(fillIfEmpty('contactEmail',got.email))filled.push('Email');
 if(filled.length)ocrSay('已自動填入：'+filled.join('、')+'。請對照名片核對，有誤直接修改即可。');
 else ocrSay('辨識不到可用的文字，請照名片手動填寫上面的欄位。',true);
 }catch(e){
@@ -494,9 +477,7 @@ const lines=[
 '【報價條件】',
 '廠商名稱：'+($('vendorName').value.trim()||'未填'),
 '統一編號：'+($('banNo').value.trim()||'未填'),
-...($('contactName').value.trim()?['聯絡人：'+$('contactName').value.trim()]:[]),
-...($('contactPhone').value.trim()?['電話：'+$('contactPhone').value.trim()]:[]),
-...($('contactEmail').value.trim()?['Email：'+$('contactEmail').value.trim()]:[]),
+...($('banNo').value.trim().length===8?['商工登記資料：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim()]:[]),
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
 '案件分類：'+state.category,
 '車廠牌：'+b.b+(b.a?'（'+b.a+'）':''),
