@@ -203,7 +203,7 @@ body{background:#fff;color:#111}
 <h2><span class="step">3</span>案件分類</h2>
 <p class="hint">＊必填，至少選一項。新車、中古車、優化、續租可以複選（再點一次取消），例如新車和中古車都報。</p>
 <div class="seg cat multi" id="category">
-<button type="button" data-v="新車" class="on">新車</button>
+<button type="button" data-v="新車">新車</button>
 <button type="button" data-v="中古車">中古車</button>
 <button type="button" data-v="優化">優化</button>
 <button type="button" data-v="續租">續租</button>
@@ -235,7 +235,7 @@ body{background:#fff;color:#111}
 <option value="50,000">50,000 公里／年</option>
 </select>
 </div>
-<button type="button" data-v="純租" class="on" aria-pressed="true">純租<small>期滿還車</small></button>
+<button type="button" data-v="純租" aria-pressed="false">純租<small>期滿還車</small></button>
 <div class="field lease-sub" id="mileageWrap" style="display:none">
 <label>純租限駛里程（公里／年）＊必填</label>
 <select id="mileage">
@@ -253,7 +253,7 @@ body{background:#fff;color:#111}
 <div class="seg terms multi" id="term">
 <button type="button" data-v="12">12期</button>
 <button type="button" data-v="24">24期</button>
-<button type="button" data-v="36" class="on">36期</button>
+<button type="button" data-v="36">36期</button>
 <button type="button" data-v="48">48期</button>
 <button type="button" data-v="60">60期</button>
 <button type="button" data-v="72">72期</button>
