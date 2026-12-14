@@ -238,7 +238,7 @@ body{background:#fff;color:#111}
 
 <section class="card">
 <h2><span class="step">5</span>成本與利率</h2>
-<p class="hint">車商價格：折扣折萬或折 % 填一個就好，車商賣價會自動帶出；也可以直接填車商賣價。配件、配件多抓、車體配件、整備費、佣金分開填，沒有的填 0。</p>
+<p class="hint">車商價格：折扣折萬或折 % 填一個，車商賣價直接填。配件、配件多抓、車體配件、整備費、佣金分開填，沒有的填 0。</p>
 <div class="grid3">
 <div class="field">
 <label for="discWan">折扣金額（折萬）</label>
@@ -250,7 +250,7 @@ body{background:#fff;color:#111}
 </div>
 <div class="field">
 <label for="dealerPrice">車商賣給我們價格</label>
-<div class="unit"><input id="dealerPrice" type="number" inputmode="decimal" step="0.1" placeholder="自動帶出或直接填"><span>萬</span></div>
+<div class="unit"><input id="dealerPrice" type="number" inputmode="decimal" step="0.1" placeholder="0"><span>萬</span></div>
 </div>
 </div>
 <div class="grid2">
@@ -376,7 +376,7 @@ $('trim').addEventListener('change',renderVinfo);
 
 /* search by price (萬): nearest trims first */
 function selectTrim(x){
-$('brand').value=x.bi; fillSeries(); $('series').value=x.si; fillTrims(); $('trim').value=x.ti; renderVinfo(); syncDealerPrice();
+$('brand').value=x.bi; fillSeries(); $('series').value=x.si; fillTrims(); $('trim').value=x.ti; renderVinfo();
 }
 $('priceQ').addEventListener('input',()=>{
 const v=parseFloat($('priceQ').value), box=$('priceResults');
@@ -396,51 +396,6 @@ box.className='results'; $('q').value=x.name;
 document.addEventListener('click',e=>{
 if(!e.target.closest('.searchwrap')) $('priceResults').className='results';
 });
-
-/* dealer price: discount in 萬 or %, auto-fill dealer price (萬), manual edit allowed */
-function syncDealerPrice(){
-const t=curTrim(); if(!t||t[1]==null)return;
-const dw=parseFloat($('discWan').value), dp=parseFloat($('discPct').value);
-if(!isNaN(dw)) $('dealerPrice').value=Math.round((t[1]-dw)*10)/10;
-else if(!isNaN(dp)) $('dealerPrice').value=Math.round(t[1]*(1-dp/100)*10)/10;
-}
-$('discWan').addEventListener('input',()=>{if($('discWan').value)$('discPct').value='';syncDealerPrice();});
-$('discPct').addEventListener('input',()=>{if($('discPct').value)$('discWan').value='';syncDealerPrice();});
-$('trim').addEventListener('change',syncDealerPrice);
-$('series').addEventListener('change',()=>setTimeout(syncDealerPrice,0));
-$('brand').addEventListener('change',()=>setTimeout(syncDealerPrice,0));
-
-
-/* segmented controls */
-function seg(id,key){
-$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
-$(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));
-b.classList.add('on');
-state[key]=b.dataset.v;
-}));
-}
-/* lease type + term: multi-select toggles, read back from the DOM in button order */
-function segMulti(id){
-$(id).querySelectorAll('button').forEach(b=>{
-b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
-b.addEventListener('click',()=>{
-b.classList.toggle('on');
-b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
-});
-});
-}
-segMulti('category');
-segMulti('leaseType');
-segMulti('term');
-
-/* pure lease: mileage limit shows only when 純租 selected */
-function syncMileage(){
-$('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
-}
-document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
-seg('mileage','mileage');
-syncMileage();
-
 
 /* used car: invoice sub-option shows only when 中古車 selected */
 function syncUsedInvoice(){
