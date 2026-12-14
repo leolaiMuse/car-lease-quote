@@ -89,8 +89,8 @@ font:inherit;font-size:17px;font-weight:900;background:var(--amber);color:var(--
 margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
 padding:16px;font:inherit;font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word;
 }
-.banrow{display:flex;gap:8px}
-.banrow input{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em}
+.banrow{display:flex;gap:8px;flex-wrap:wrap}
+.banrow input{flex:1 1 150px;min-width:0;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em}
 .lookupbtn{
 flex:none;min-height:46px;border-radius:10px;border:1px solid var(--amber);
 background:transparent;color:var(--amber);font:inherit;font-size:15px;font-weight:900;
@@ -526,6 +526,7 @@ const filled=[];
 if(fillIfEmpty('banNo',got.ban))filled.push('統一編號');
 if(fillIfEmpty('vendorName',got.company))filled.push('廠商名稱');
 if(filled.length)ocrSay('已自動填入：'+filled.join('、')+'。請對照名片核對，有誤直接修改即可。');
+if($('banNo').value.trim().length===8)$('banQueryBtn').click();
 else ocrSay('辨識不到可用的文字，請照名片手動填寫上面的欄位。',true);
 }catch(e){
 ocrSay('自動辨識失敗（可能是網路問題），請照名片手動填寫上面的欄位。',true);
