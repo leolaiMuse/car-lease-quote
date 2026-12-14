@@ -317,15 +317,16 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const state={category:'新車'};
 
-function curBrand(){return DATA[+$('brand').value]}
-function curSeries(){return curBrand().s[+$('series').value]}
-function curTrim(){return curSeries().t[+$('trim').value]}
+function curBrand(){const v=$('brand').value;return v===''?null:DATA[+v]}
+function curSeries(){const b=curBrand(),v=$('series').value;return(!b||v==='')?null:b.s[+v]}
+function curTrim(){const s=curSeries(),v=$('trim').value;return(!s||v==='')?null:s.t[+v]}
 
 function fillBrands(){
-$('brand').innerHTML=DATA.map((b,i)=>'<option value="'+i+'">'+b.b+(b.a?'（'+b.a+'）':'')+'</option>').join('');
+$('brand').innerHTML='<option value="">請選擇</option>'+DATA.map((b,i)=>'<option value="'+i+'">'+b.b+(b.a?'（'+b.a+'）':'')+'</option>').join('');
 }
 function fillSeries(){
-$('series').innerHTML=curBrand().s.map((s,i)=>'<option value="'+i+'">'+s.n+'</option>').join('');
+const b=curBrand();
+$('series').innerHTML='<option value="">請選擇</option>'+(b?b.s.map((s,i)=>'<option value="'+i+'">'+s.n+'</option>').join(''):'');
 fillTrims();
 }
 function trimLabel(t){
@@ -334,7 +335,8 @@ const cc=t[2]>0?fmt(t[2])+' c.c.':'純電';
 return t[0]+'｜'+price+'｜'+cc;
 }
 function fillTrims(){
-$('trim').innerHTML=curSeries().t.map((t,i)=>'<option value="'+i+'">'+trimLabel(t)+'</option>').join('');
+const s=curSeries();
+$('trim').innerHTML='<option value="">請選擇</option>'+(s?s.t.map((t,i)=>'<option value="'+i+'">'+trimLabel(t)+'</option>').join(''):'');
 renderVinfo();
 }
 function priceText(t){
@@ -343,6 +345,7 @@ return t[5]?t[5]:(t[1]!=null?'NT$ '+fmt(t[1]*10000)+'（'+t[1]+' 萬）':'售價
 function ccText(t){return t[2]>0?fmt(t[2])+' c.c.':'純電動'}
 function renderVinfo(){
 const t=curTrim();
+if(!t){$('vinfo').innerHTML='';return}
 let h='<span class="chip">車價 <b class="amber">'+priceText(t)+'</b></span>'
 +'<span class="chip">排氣量 <b>'+ccText(t)+'</b></span>'
 +'<span class="chip">燃料 <b>'+t[3]+'</b></span>';
@@ -622,10 +625,10 @@ const lines=[
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
 '案件分類：'+(cats.length?cats.join('、'):'未選'),
 ...(cats.includes('中古車')?['中古車發票：'+(selected('usedInvoice')[0]||'未選')]:[]),
-'車廠牌：'+b.b+(b.a?'（'+b.a+'）':''),
-'車型：'+s.n+' '+t[0],
-priceLabel+'：'+priceText(t),
-'排氣量：'+ccText(t),
+'車廠牌：'+(b?b.b+(b.a?'（'+b.a+'）':''):'未填'),
+'車型：'+((s&&t)?s.n+' '+t[0]:'未填'),
+priceLabel+'：'+(t?priceText(t):'未填'),
+'排氣量：'+(t?ccText(t):'未填'),
 ...($('carClass').value.trim()?['車輛階級／需求：'+$('carClass').value.trim()]:[]),
 ...($('discWan').value.trim()?['折扣：折 '+$('discWan').value.trim()+' 萬']:[]),
 ...($('discPct').value.trim()?['折扣：折 '+$('discPct').value.trim()+'%']:[]),
@@ -658,17 +661,9 @@ btn.textContent='✓ 已複製，貼到 LINE / 訊息即可';
 setTimeout(()=>btn.textContent='複製條件清單',2600);
 });
 
-/* init: default Toyota RAV4 旗艦 */
+/* init: no default vehicle */
 fillBrands();
-(function(){
-const bi=DATA.findIndex(b=>b.b==='Toyota');
-$('brand').value=bi; fillSeries();
-const si=DATA[bi].s.findIndex(s=>s.n==='RAV4');
-if(si>=0){$('series').value=si;fillTrims();
-const ti=DATA[bi].s[si].t.findIndex(t=>t[0]==='旗艦');
-if(ti>=0){$('trim').value=ti;renderVinfo();}
-}
-})();
+fillSeries();
 </script>
 </body>
 </html>
