@@ -166,25 +166,7 @@ body{background:#fff;color:#111}
 </section>
 
 <section class="card">
-<h2><span class="step">2</span>案件分類</h2>
-<p class="hint">新車、中古車、優化、續租可以複選（再點一次取消），例如新車和中古車都報。</p>
-<div class="seg cat multi" id="category">
-<button type="button" data-v="新車" class="on">新車</button>
-<button type="button" data-v="中古車">中古車</button>
-<button type="button" data-v="優化">優化</button>
-<button type="button" data-v="續租">續租</button>
-</div>
-<div class="field" id="usedInvoiceWrap" style="display:none;margin-top:12px;margin-bottom:0">
-<label>中古車發票</label>
-<div class="seg" id="usedInvoice">
-<button type="button" data-v="有發票">有發票</button>
-<button type="button" data-v="無發票（國都）">無發票（國都）</button>
-</div>
-</div>
-</section>
-
-<section class="card">
-<h2><span class="step">3</span>車輛</h2>
+<h2><span class="step">2</span>車輛</h2>
 <p class="hint">可直接搜尋（例：RAV4、賓士 GLC、Corolla Cross），或依廠牌 → 車系 → 車型逐層選。選好會顯示車價與 CC 數。</p>
 <div class="searchwrap">
 <label for="q">搜尋車款</label>
@@ -209,6 +191,25 @@ body{background:#fff;color:#111}
 </section>
 
 <section class="card">
+<h2><span class="step">3</span>案件分類</h2>
+<p class="hint">新車、中古車、優化、續租可以複選（再點一次取消），例如新車和中古車都報。</p>
+<div class="seg cat multi" id="category">
+<button type="button" data-v="新車" class="on">新車</button>
+<button type="button" data-v="中古車">中古車</button>
+<button type="button" data-v="優化">優化</button>
+<button type="button" data-v="續租">續租</button>
+</div>
+<div class="field" id="usedInvoiceWrap" style="display:none;margin-top:12px;margin-bottom:0">
+<label>中古車發票</label>
+<div class="seg" id="usedInvoice">
+<button type="button" data-v="有發票">有發票</button>
+<button type="button" data-v="無發票（國都）">無發票（國都）</button>
+</div>
+</div>
+</section>
+
+
+<section class="card">
 <h2><span class="step">4</span>租賃條件</h2>
 <p class="hint">租賃類型和期數都可以複選（再點一次取消），例如同時報租購與純租、36 期與 48 期。租購：期滿車輛過戶給承租人。純租：期滿還車。</p>
 <div class="field">
@@ -220,12 +221,13 @@ body{background:#fff;color:#111}
 </div>
 <div class="field" id="mileageWrap" style="display:none">
 <label>限駛里程（公里／年）</label>
-<div class="seg terms" id="mileage">
-<button type="button" data-v="20,000">20,000</button>
-<button type="button" data-v="30,000">30,000</button>
-<button type="button" data-v="40,000">40,000</button>
-<button type="button" data-v="50,000">50,000</button>
-</div>
+<select id="mileage">
+<option value="">請選擇</option>
+<option value="20,000">20,000 公里／年</option>
+<option value="30,000">30,000 公里／年</option>
+<option value="40,000">40,000 公里／年</option>
+<option value="50,000">50,000 公里／年</option>
+</select>
 </div>
 <div class="field" style="margin-bottom:0">
 <label>期數（可複選）</label>
@@ -428,7 +430,6 @@ function syncMileage(){
 $('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
 }
 document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
-seg('mileage','mileage');
 syncMileage();
 
 /* used car: invoice sub-option shows only when 中古車 selected */
@@ -605,6 +606,11 @@ const priceLabel=(cats.length===1&&cats[0]==='新車')?'車價':'車價（U-CAR 
 const types=selected('leaseType'), terms=selected('term');
 const combos=[];
 cats.forEach(c=>types.forEach(ty=>terms.forEach(tm=>combos.push(c+'・'+ty+' '+tm+' 期'))));
+const comboLines=[];
+if(combos.length>1){
+comboLines.push('需報價組合（共 '+combos.length+' 種）：');
+cats.forEach(c=>types.forEach(ty=>comboLines.push(c+'・'+ty+'：'+terms.map(tm=>tm+'期').join('、'))));
+}
 const lines=[
 '【報價條件】',
 '廠商名稱：'+($('vendorName').value.trim()||'未填'),
@@ -625,9 +631,9 @@ priceLabel+'：'+priceText(t),
 ...($('discPct').value.trim()?['折扣：折 '+$('discPct').value.trim()+'%']:[]),
 '車商賣價：'+($('dealerPrice').value.trim()?$('dealerPrice').value.trim()+' 萬（NT$ '+fmt(Math.round(parseFloat($('dealerPrice').value)*10000))+'）':'未填'),
 '租賃類型：'+(types.length?types.join('、'):'未選'),
-...(types.includes('純租')?['限駛里程：'+(selected('mileage')[0]?selected('mileage')[0]+' 公里／年':'未選')]:[]),
+...(types.includes('純租')?['限駛里程：'+($('mileage').value?$('mileage').value+' 公里／年':'未選')]:[]),
 '期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
-...(combos.length>1?['需報價組合（共 '+combos.length+' 種）：'+combos.join('、')]:[]),
+...comboLines,
 '配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填'),
 '配件多抓：'+($('accExtraWan').value.trim()?$('accExtraWan').value.trim()+' 萬':'未填'),
 '車體配件：'+amountText('bodyAccCost'),
