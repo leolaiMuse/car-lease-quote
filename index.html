@@ -287,6 +287,10 @@ body{background:#fff;color:#111}
 <div class="unit"><input id="irr" type="number" inputmode="decimal" step="0.01" placeholder="例：6"><span>%</span></div>
 </div>
 </div>
+<div class="field">
+<label for="quoteNote">報價單備註</label>
+<textarea id="quoteNote" rows="3" placeholder="" autocomplete="off" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical"></textarea>
+</div>
 <button class="btn" id="goBtn" type="button">完成，顯示條件清單</button>
 </section>
 
@@ -636,6 +640,7 @@ priceLabel+'：'+priceText(t),
 '佣金：'+amountText('commCost'),
 '保證金：'+pctText('depPct'),
 'IRR：'+pctText('irr'),
+...($('quoteNote').value.trim()?['報價單備註：'+$('quoteNote').value.trim()]:[]),
 ];
 $('summaryText').textContent=lines.join('\n');
 $('summaryCard').className='card show';
