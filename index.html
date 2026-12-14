@@ -148,6 +148,7 @@ body{background:#fff;color:#111}
 </div>
 <p class="warn" id="banWarn">這個統編的檢查碼對不起來，可能打錯一位數，請再確認一下（仍可按查詢）。</p>
 <p class="ocrstatus" id="banStatus"></p>
+<div class="vinfo" id="vendorInfo" style="display:none;margin-top:8px"></div>
 <p class="hint" style="margin:8px 0 0">查不到時，請到<a class="minilink" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">經濟部商工登記公示資料查詢首頁 ↗</a>用名稱或統編搜尋。</p>
 </div>
 <div class="cardphoto">
@@ -457,7 +458,13 @@ const r=await fetch('https://company.g0v.ronny.tw/api/show/'+ban);
 const j=await r.json();
 const d=j.data||{};
 const name=d['公司名稱']||d['商業名稱']||d['名稱']||'';
-if(name){$('vendorName').value=name;say('已帶入廠商名稱：'+name);}
+if(name){$('vendorName').value=name;say('已帶入廠商名稱：'+name);
+const boss=d['代表人姓名']||d['負責人姓名']||'';
+const cap=d['實收資本額(元)']||d['實收資本額（元）']||'';
+window._vendorBoss=boss; window._vendorCap=cap;
+const vi=$('vendorInfo');
+vi.innerHTML=(boss?'<span class="chip">負責人 <b>'+boss+'</b></span>':'')+(cap?'<span class="chip">實收資本額 <b>NT$ '+cap+'</b></span>':'');
+vi.style.display=(boss||cap)?'flex':'none';}
 else say('查不到這家公司，請確認統編，或用右邊「商工登記」連結查詢。',true);
 }catch(e){say('查詢失敗（網路問題），請用右邊「商工登記」連結查詢後手動填。',true);}
 });
@@ -604,6 +611,8 @@ const lines=[
 '【報價條件】',
 '廠商名稱：'+($('vendorName').value.trim()||'未填'),
 '統一編號：'+($('banNo').value.trim()||'未填'),
+...(window._vendorBoss?['負責人：'+window._vendorBoss]:[]),
+...(window._vendorCap?['實收資本額：NT$ '+window._vendorCap]:[]),
 ...($('banNo').value.trim().length===8?['商工登記資料：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim()]:[]),
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
 '案件分類：'+(cats.length?cats.join('、'):'未選'),
