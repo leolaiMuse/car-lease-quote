@@ -470,7 +470,7 @@ if($('splitCostWrap').dataset.key===key)return;
 $('splitCostWrap').dataset.key=key;
 $('splitCostWrap').innerHTML=groups.map(g=>{
 const v=window._splitVals[g]||{};
-return '<div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><p class="hint" style="margin:0 0 8px"><b>'+g+'成本</b></p>'
+return '<div style="background:var(--panel);border:2px solid #f5c518;border-radius:12px;padding:12px;margin-bottom:12px"><p class="hint" style="margin:0 0 8px"><b>'+g+'成本</b></p>'
 +'<div class="grid3">'
 +'<div class="field"><label>配件</label><div class="unit"><input class="split-input" data-g="'+g+'" data-f="acc" type="number" inputmode="decimal" step="0.1" value="'+(v.acc||'')+'"><span>萬</span></div></div>'
 +'<div class="field"><label>配件多抓</label><div class="unit"><input class="split-input" data-g="'+g+'" data-f="extra" type="number" inputmode="decimal" step="0.1" value="'+(v.extra||'')+'"><span>萬</span></div></div>'
