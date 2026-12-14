@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>車輛租賃報價條件表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#0c1118; --panel:#141c26; --panel2:#1a2431; --line:#273646;
+--text:#e9eff6; --muted:#95a8bc; --faint:#6d8199;
+--amber:#ffb020; --amber-d:#2a1e04; --teal:#2dd4bf; --green:#4ade80;
+--radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; background:var(--bg); color:var(--text);
+font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.mono{font-family:"IBM Plex Mono","Noto Sans TC",monospace; font-variant-numeric:tabular-nums}
+header{max-width:780px;margin:0 auto;padding:24px 18px 6px}
+h1{margin:0;font-size:clamp(24px,4.5vw,34px);font-weight:900;letter-spacing:.02em}
+h1 .accent{color:var(--amber)}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+main{max-width:780px;margin:0 auto;padding:14px 18px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:9px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--amber);color:var(--amber-d);font-size:13px;font-weight:900;flex:none}
+.hint{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+input,select{
+width:100%;min-height:46px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;
+}
+input:focus,select:focus{border-color:var(--amber)}
+input[type=number]{font-family:"IBM Plex Mono",monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.unit{position:relative}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:13px;pointer-events:none}
+.unit input{padding-right:44px}
+.searchwrap{position:relative;margin-bottom:12px}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#1d2938;border:1px solid var(--line);border-radius:12px;max-height:340px;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.5);display:none}
+.results.open{display:block}
+.results button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;border-bottom:1px solid #243243;color:var(--text);font:inherit;text-align:left;padding:9px 13px;cursor:pointer}
+.results button:last-child{border-bottom:0}
+.results button:active,.results button:hover{background:#26364a}
+.results .rname{font-size:14px;font-weight:700;line-height:1.45}
+.results .rmeta{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right;line-height:1.5}
+.results .empty{padding:16px;color:var(--muted);font-size:14px}
+.vinfo{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:700}
+.chip b.amber{color:var(--amber)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{
+flex:1;min-height:48px;min-width:64px;border-radius:11px;border:1px solid var(--line);
+background:var(--panel2);color:var(--muted);font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:8px 6px;
+}
+.seg button small{display:block;font-size:11px;font-weight:500;margin-top:2px;color:var(--faint)}
+.seg button.on{background:var(--amber);border-color:var(--amber);color:var(--amber-d)}
+.seg button.on small{color:#6b4d08}
+.seg.multi button{position:relative}
+.seg.multi button.on::after{content:"✓";position:absolute;top:3px;right:7px;font-size:12px;font-weight:900}
+.seg.cat button{flex:1 1 20%}
+.seg.terms button{font-family:"IBM Plex Mono",monospace;flex:1 1 13%}
+@media(max-width:560px){
+.seg.cat button{flex:1 1 42%}
+.seg.terms button{flex:1 1 28%}
+}
+.btn{
+display:block;width:100%;min-height:54px;border:0;border-radius:12px;cursor:pointer;
+font:inherit;font-size:17px;font-weight:900;background:var(--amber);color:var(--amber-d);padding:13px;
+}
+.btn:active{filter:brightness(.94)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-size:15px;min-height:48px;margin-top:12px}
+#summaryCard{display:none}
+#summaryCard.show{display:block}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+#summaryText{
+margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+padding:16px;font:inherit;font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word;
+}
+.banrow{display:flex;gap:8px}
+.banrow input{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em}
+.lookupbtn{
+flex:none;min-height:46px;border-radius:10px;border:1px solid var(--amber);
+background:transparent;color:var(--amber);font:inherit;font-size:15px;font-weight:900;
+padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
+}
+.lookupbtn:active{background:rgba(255,176,32,.14)}
+.warn{display:none;margin:6px 0 0;font-size:13px;color:#fbbf24;line-height:1.6}
+.warn.show{display:block}
+.minilink{color:var(--teal);text-decoration:none;font-weight:700}
+.cardphoto{margin-top:2px}
+.cardphoto label{
+display:inline-flex;align-items:center;min-height:42px;border:1px dashed var(--line);
+border-radius:10px;padding:8px 14px;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;margin:0;
+}
+.cardphoto input{display:none}
+.cardphoto img{display:none;max-width:100%;max-height:300px;border-radius:11px;border:1px solid var(--line);margin-top:10px}
+.cardphoto img.show{display:block}
+.cardphoto .rm{display:none;margin-top:8px;background:none;border:0;color:var(--faint);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+.cardphoto .rm.show{display:inline-block}
+.ocrstatus{display:none;margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--teal)}
+.ocrstatus.show{display:block}
+.ocrstatus.err{color:#fbbf24}
+.privacy{margin:8px 0 0;font-size:12px;color:var(--faint);line-height:1.7}
+footer{max-width:780px;margin:0 auto;padding:0 18px 34px;color:var(--faint);font-size:12px;line-height:1.8}
+@media print{
+body{background:#fff;color:#111}
+.sub,footer,.btn,.searchwrap{display:none}
+.card{background:#fff;border-color:#ccc}
+#summaryText{background:#fff;border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>車輛租賃<span class="accent">報價條件</span></h1>
+<p class="sub">請填寫以下報價條件，填完按「完成，顯示條件清單」，再複製清單傳回即可。</p>
+</header>
+
+<main>
+<section class="card">
+<h2><span class="step">1</span>廠商</h2>
+<p class="hint">填廠商公司名或統一編號都可以。輸入統編後按「查商工登記」，會直接開啟經濟部商工登記公示資料中該公司的登記頁面，確認公司全名後填回來即可。</p>
+<div class="field">
+<label for="vendorName">廠商名稱（公司全名）</label>
+<input id="vendorName" type="text" placeholder="例：○○股份有限公司" autocomplete="off">
+</div>
+<div class="field">
+<label for="banNo">統一編號（8 碼）</label>
+<div class="banrow">
+<input id="banNo" type="text" inputmode="numeric" maxlength="8" placeholder="例：16151427" autocomplete="off">
+<a class="lookupbtn" id="lookupBtn" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">查商工登記 ↗</a>
+</div>
+<p class="warn" id="banWarn">這個統編的檢查碼對不起來，可能打錯一位數，請再確認一下（仍可按查詢）。</p>
+<p class="hint" style="margin:8px 0 0">查無資料時（例如行號），或只知道公司名，請到<a class="minilink" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">經濟部商工登記公示資料查詢首頁 ↗</a>用名稱或統編搜尋。</p>
+</div>
+<div class="grid2">
+<div class="field">
+<label for="contactName">聯絡人</label>
+<input id="contactName" type="text" placeholder="例：王小明 經理" autocomplete="off">
+</div>
+<div class="field">
+<label for="contactPhone">電話</label>
+<input id="contactPhone" type="tel" placeholder="例：0912-345-678" autocomplete="off">
+</div>
+</div>
+<div class="field">
+<label for="contactEmail">Email</label>
+<input id="contactEmail" type="email" placeholder="例：name@company.com.tw" autocomplete="off">
+</div>
+<div class="cardphoto">
+<label for="cardPhoto">上傳名片照片，自動辨識填入</label>
+<input id="cardPhoto" type="file" accept="image/*">
+<img id="cardPreview" alt="名片照片預覽">
+<p class="ocrstatus" id="ocrStatus"></p>
+<button type="button" class="rm" id="cardRemove">移除名片照片</button>
+<p class="privacy">名片圖片只在這支手機／瀏覽器裡辨識，不會上傳到任何伺服器；辨識結果請核對後再送出，辨識不到也可以照名片手動填。</p>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="step">2</span>案件分類</h2>
+<p class="hint">這一件是新車、中古車、優化還是續租？</p>
+<div class="seg cat" id="category">
+<button type="button" data-v="新車" class="on">新車</button>
+<button type="button" data-v="中古車">中古車</button>
+<button type="button" data-v="優化">優化</button>
+<button type="button" data-v="續租">續租</button>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="step">3</span>車輛</h2>
+<p class="hint">可直接搜尋（例：RAV4、賓士 GLC、Corolla Cross），或依廠牌 → 車系 → 車型逐層選。選好會顯示車價與 CC 數。</p>
+<div class="searchwrap">
+<label for="q">搜尋車款</label>
+<input id="q" type="search" placeholder="輸入廠牌、車系或車型關鍵字…" autocomplete="off">
+<div class="results" id="results" role="listbox"></div>
+</div>
+<div class="grid3">
+<div class="field"><label for="brand">車廠牌</label><select id="brand"></select></div>
+<div class="field"><label for="series">車系</label><select id="series"></select></div>
+<div class="field"><label for="trim">車型</label><select id="trim"></select></div>
+</div>
+<div class="vinfo" id="vinfo"></div>
+</section>
+
+<section class="card">
+<h2><span class="step">4</span>租賃條件</h2>
+<p class="hint">租賃類型和期數都可以複選（再點一次取消），例如同時報租購與純租、36 期與 48 期。租購：期滿車輛過戶給承租人。純租：期滿還車。</p>
+<div class="field">
+<label>租賃類型（可複選）</label>
+<div class="seg multi" id="leaseType">
+<button type="button" data-v="租購" aria-pressed="false">租購<small>期滿過戶</small></button>
+<button type="button" data-v="純租" class="on" aria-pressed="true">純租<small>期滿還車</small></button>
+</div>
+</div>
+<div class="field" style="margin-bottom:0">
+<label>期數（可複選）</label>
+<div class="seg terms multi" id="term">
+<button type="button" data-v="12">12期</button>
+<button type="button" data-v="24">24期</button>
+<button type="button" data-v="36" class="on">36期</button>
+<button type="button" data-v="48">48期</button>
+<button type="button" data-v="60">60期</button>
+<button type="button" data-v="72">72期</button>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="step">5</span>成本與利率</h2>
+<p class="hint">配件成本、整備費、傭金三樣請分開填；沒有的填 0。</p>
+<div class="grid3">
+<div class="field">
+<label for="accCost">配件成本（元）</label>
+<div class="unit"><input id="accCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
+</div>
+<div class="field">
+<label for="prepCost">整備費（元）</label>
+<div class="unit"><input id="prepCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
+</div>
+<div class="field">
+<label for="commCost">傭金（元）</label>
+<div class="unit"><input id="commCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
+</div>
+</div>
+<div class="grid2">
+<div class="field">
+<label for="depPct">指定保證金（% 數）</label>
+<div class="unit"><input id="depPct" type="number" inputmode="decimal" step="0.5" placeholder="例：20"><span>%</span></div>
+</div>
+<div class="field">
+<label for="irr">IRR（利率 %）</label>
+<div class="unit"><input id="irr" type="number" inputmode="decimal" step="0.01" placeholder="例：6"><span>%</span></div>
+</div>
+</div>
+<button class="btn" id="goBtn" type="button">完成，顯示條件清單</button>
+</section>
+
+<section class="card" id="summaryCard">
+<div class="status"><span class="dot"></span><span id="statusText">已填好的條件如下，複製後傳回即可（修改條件後請再按一次上面的按鈕）</span></div>
+<pre id="summaryText"></pre>
+<button class="btn ghost" id="copyBtn" type="button">複製條件清單</button>
+</section>
+</main>
+
+<footer>
+車款、車價、排氣量與年稅費資料來源：U-CAR 新車資料庫（newcar.u-car.com.tw），2026/12/14 抓取，46 廠牌 / 364 車系 / 868 車型；車價為原廠建議售價，中古車、優化、續租案件僅供參考。接單引進等無公開售價車型會顯示「售價未公布」。廠商登記資料查詢連結：經濟部商工登記公示資料查詢服務（findbiz.nat.gov.tw）。
+</footer>
+
+<script>
+const DATA=[{"b":"Toyota","a":"豐田","s":[{"n":"Alphard","t":[["HEV",316.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["PHEV",330.0,2487,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"bZ4X","t":[["bZ4X",128.0,0,"純電動",""]]},{"n":"Camry","t":[["汽油尊爵",100.9,1987,"汽油","燃6,180 / 牌11,230"],["汽油旗艦",110.9,1987,"汽油","燃6,180 / 牌11,230"],["Hybrid尊爵",112.9,2487,"汽油油電混合","燃7,200 / 牌15,210"],["Hybrid旗艦",125.0,2487,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"Corolla Altis","t":[["經典",73.5,1798,"汽油","燃4,800 / 牌7,120"],["豪華",80.5,1798,"汽油","燃4,800 / 牌7,120"],["The 60th",81.5,1798,"汽油","燃4,800 / 牌7,120"],["Hybrid豪華",85.5,1798,"汽油油電混合","燃4,800 / 牌7,120"],["Hybrid尊爵",88.5,1798,"汽油油電混合","燃4,800 / 牌7,120"],["Hybrid The 60th",89.5,1798,"汽油油電混合","燃4,800 / 牌7,120"],["GR Sport",91.5,1987,"汽油","燃6,180 / 牌11,230"],["Hybrid GR Sport",91.9,1798,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Corolla Cross","t":[["豪華",80.9,1798,"汽油","燃4,800 / 牌7,120"],["Hybrid豪華",84.9,1798,"汽油油電混合","燃4,800 / 牌7,120"],["The 60th",88.9,1798,"汽油","燃4,800 / 牌7,120"],["GR Sport",91.5,1798,"汽油","燃4,800 / 牌7,120"],["Hybrid The 60th",91.9,1798,"汽油油電混合","燃4,800 / 牌7,120"],["Hybrid GR Sport",98.5,1798,"汽油油電混合","燃4,800 / 牌7,120"],["Hybrid旗艦",98.9,1798,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Corolla Sport","t":[["The 60th",96.9,1987,"汽油","燃6,180 / 牌11,230"]]},{"n":"Crown Crossover","t":[["貴族版",157.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["皇家版",195.0,2393,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"Crown Sport","t":[["HEV",169.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["PHEV",209.0,2487,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"GR 86","t":[["6MT Brembo",177.0,2387,"汽油","燃6,180 / 牌11,230"],["6AT Brembo",178.0,2387,"汽油","燃6,180 / 牌11,230"]]},{"n":"GR Yaris","t":[["GR Yaris MT",195.0,1618,"汽油","燃4,800 / 牌7,120"],["GR Yaris AT",199.0,1618,"汽油","燃4,800 / 牌7,120"]]},{"n":"Granvia","t":[["8人座豪華",175.2,2755,"柴油","燃4,320 / 牌15,210"],["8人座旗艦",189.9,2755,"柴油","燃4,320 / 牌15,210"],["6人座旗艦",196.9,2755,"柴油","燃4,320 / 牌15,210"],["9人座旗艦",196.9,2755,"柴油","燃4,320 / 牌15,210"],["9人座頂級",199.3,2755,"柴油","燃4,320 / 牌15,210"]]},{"n":"Hiace","t":[["豪華 上掀式",126.6,2755,"柴油","燃5,940 / 牌4,500"],["豪華 對開式",128.2,2755,"柴油","燃5,940 / 牌4,500"]]},{"n":"Hilux","t":[["Hilux",161.9,2755,"柴油","燃5,940 / 牌4,500"]]},{"n":"Land Cruiser","t":[["越野探索版",288.0,2755,"柴油","燃4,320 / 牌15,210"],["越野極境版",290.0,2755,"柴油","燃4,320 / 牌15,210"]]},{"n":"Prius PHEV","t":[["旗艦",129.9,1986,"汽油油電混合","燃6,210 / 牌11,230"],["鉑金",137.9,1986,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"RAV4","t":[["豪華",104.0,2487,"汽油","燃7,200 / 牌15,210"],["尊爵",117.0,2487,"汽油","燃7,200 / 牌15,210"],["尊爵+",122.0,2487,"汽油","燃7,200 / 牌15,210"],["旗艦",130.0,2487,"汽油","燃7,200 / 牌15,210"],["Adventure 4WD",133.0,2487,"汽油","燃7,200 / 牌15,210"],["GR Sport 4WD",139.0,2487,"汽油","燃7,200 / 牌15,210"],["PHEV",149.0,2487,"汽油","燃7,200 / 牌15,210"]]},{"n":"Sienna","t":[["旗艦",239.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["鉑金",296.0,2487,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"Town Ace","t":[["鐵床手排",51.5,1496,"汽油","燃4,800 / 牌2,700"],["木床手排",52.5,1496,"汽油","燃4,800 / 牌2,700"],["木床自排",55.5,1496,"汽油","燃4,800 / 牌2,700"],["木床自排TSS",57.5,1496,"汽油","燃4,800 / 牌2,700"]]},{"n":"Town Ace Van","t":[["2人座手排",53.9,1496,"汽油","燃4,800 / 牌2,700"],["5人座手排",56.0,1496,"汽油","燃4,800 / 牌7,120"],["5人座自排",60.0,1496,"汽油","燃4,800 / 牌7,120"],["5人座自排TSS",63.5,1496,"汽油","燃4,800 / 牌7,120"]]},{"n":"Urban Cruiser","t":[["Urban Cruiser",127.0,0,"純電動",""]]},{"n":"Vios","t":[["經典",60.9,1496,"汽油","燃4,800 / 牌7,120"],["豪華",67.5,1496,"汽油","燃4,800 / 牌7,120"]]},{"n":"Yaris Cross","t":[["享樂版",69.5,1496,"汽油","燃4,800 / 牌7,120"],["酷動版",73.5,1496,"汽油","燃4,800 / 牌7,120"],["潮玩版",79.5,1496,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"Lexus","a":"凌志","s":[{"n":"ES","t":[["ES 300h豪華版",177.0,1987,"汽油油電混合","燃6,210 / 牌11,230"],["ES 300h頂級版",197.0,1987,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"ES Electric","t":[["ES 500e頂級版",205.0,0,"純電動",""],["ES 500e旗艦版",250.0,0,"純電動",""]]},{"n":"IS","t":[["IS 300h豪華版",189.0,2494,"汽油油電混合","燃7,200 / 牌15,210"],["IS 300h旗艦版",199.0,2494,"汽油油電混合","燃7,200 / 牌15,210"],["IS 300h F Sport版",214.0,2494,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"LBX","t":[["Active",127.9,1490,"汽油油電混合","燃4,800 / 牌7,120"],["Active+",131.0,1490,"汽油油電混合","燃4,800 / 牌7,120"],["Cool",142.0,1490,"汽油油電混合","燃4,800 / 牌7,120"],["Relax",144.5,1490,"汽油油電混合","燃4,800 / 牌7,120"],["Relax+",169.0,1490,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"LC","t":[["LC 500",620.0,4969,"汽油","燃12,180 / 牌46,170"],["LC 500h",650.0,3456,"汽油油電混合","燃8,640 / 牌28,220"]]},{"n":"LC Convertible","t":[["LC 500 Convertible",648.0,4969,"汽油","燃12,180 / 牌46,170"]]},{"n":"LM","t":[["LM 350h 7人座",429.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["LM 500h 6人座",459.0,2393,"汽油油電混合","燃6,210 / 牌11,230"],["LM 350h 4人座",566.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["LM 500h 4人座",596.0,2393,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"LS","t":[["LS 500h F Sport版",515.0,3456,"汽油油電混合","燃8,640 / 牌28,220"],["LS 500h 頂級版",515.0,3456,"汽油油電混合","燃8,640 / 牌28,220"],["LS 500h 旗艦版",540.0,3456,"汽油油電混合","燃8,640 / 牌28,220"],["LS 500h 旗艦版 Kiriko+御匠摺紋飾板",590.0,3456,"汽油油電混合","燃8,640 / 牌28,220"],["LS 500h 旗艦版 銀光箔藝+西陣織板",590.0,3456,"汽油油電混合","燃8,640 / 牌28,220"]]},{"n":"NX","t":[["NX 200 菁英版",171.0,1987,"汽油","燃6,180 / 牌11,230"],["NX 200 豪華版",181.0,1987,"汽油","燃6,180 / 牌11,230"],["NX 350h 豪華版",207.5,2487,"汽油油電混合","燃7,200 / 牌15,210"],["NX 350h 頂級版",227.5,2487,"汽油油電混合","燃7,200 / 牌15,210"],["NX 350 Overtrail版",234.0,2393,"汽油","燃6,180 / 牌11,230"],["NX 450h+ 豪華版",237.5,2487,"汽油油電混合","燃7,200 / 牌15,210"],["NX 350h 旗艦版",257.5,2487,"汽油油電混合","燃7,200 / 牌15,210"],["NX 350 F Sport",263.0,2393,"汽油","燃6,180 / 牌11,230"],["NX 450h+ F Sport",284.5,2487,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"RX","t":[["RX 350豪華版",246.0,2393,"汽油","燃6,180 / 牌11,230"],["RX 350h豪華版",256.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["RX 350頂級版",268.0,2393,"汽油","燃6,180 / 牌11,230"],["RX 350h頂級版",278.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["RX 350旗艦版",295.0,2393,"汽油","燃6,180 / 牌11,230"],["RX 350 F Sport版",295.0,2393,"汽油","燃6,180 / 牌11,230"],["RX 350h旗艦版",309.5,2487,"汽油油電混合","燃7,200 / 牌15,210"],["RX 450h+豪華版",315.0,2487,"汽油油電混合","燃7,200 / 牌15,210"],["RX 450h+旗艦版",359.5,2487,"汽油油電混合","燃7,200 / 牌15,210"],["RX 500h F Sport Performance版",361.0,2393,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"RZ","t":[["RZ 500e豪華",215.0,0,"純電動",""],["RZ 500e旗艦",235.0,0,"純電動",""],["RZ 550e F Sport",255.0,0,"純電動",""]]},{"n":"UX","t":[["UX 300h豪華版",149.9,1987,"汽油油電混合","燃6,210 / 牌11,230"],["UX 300h F Sport Design",171.9,1987,"汽油油電混合","燃6,210 / 牌11,230"]]}]},{"b":"Honda","a":"本田","s":[{"n":"Civic","t":[["Civic e:HEV",128.9,1993,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"CR-V","t":[["VTi-S",99.9,1498,"汽油","燃4,800 / 牌7,120"],["S",109.9,1498,"汽油","燃4,800 / 牌7,120"],["e:HEV S",122.9,1993,"汽油","燃6,180 / 牌11,230"],["e:HEV Prestige",129.9,1993,"汽油","燃6,180 / 牌11,230"]]},{"n":"Fit","t":[["Home汽油版",75.9,1497,"汽油","燃4,800 / 牌7,120"],["e:HEV油電版",82.9,1497,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"HR-V","t":[["S",79.9,1498,"汽油","燃4,800 / 牌7,120"],["e:HEV S",89.9,1498,"汽油","燃4,800 / 牌7,120"],["e:HEV Prestige",95.9,1498,"汽油","燃4,800 / 牌7,120"],["e:HEV Prestige Super Edition",98.5,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Prelude","t":[["Prelude",174.9,1993,"汽油","燃6,180 / 牌11,230"],["Special Edition",176.9,1993,"汽油","燃6,180 / 牌11,230"]]},{"n":"ZR-V","t":[["ZR-V e:HEV",119.9,1993,"汽油油電混合","燃6,210 / 牌11,230"]]}]},{"b":"Nissan","a":"日產","s":[{"n":"Ariya","t":[["標準版",168.9,0,"純電動",""],["增程版",188.9,0,"純電動",""]]},{"n":"Kicks","t":[["初楓版",74.9,1598,"汽油","燃4,800 / 牌7,120"],["初楓Air",75.9,1598,"汽油","燃4,800 / 牌7,120"],["盛楓版",79.9,1598,"汽油","燃4,800 / 牌7,120"],["極楓版",85.9,1598,"汽油","燃4,800 / 牌7,120"]]},{"n":"Qashqai","t":[["Qashqai e-Power",125.9,1498,"汽油","燃4,800 / 牌7,120","預售價125.9萬元"]]},{"n":"Sentra","t":[["初楓版",78.5,1598,"汽油","燃4,800 / 牌7,120"],["盛楓版",83.9,1598,"汽油","燃4,800 / 牌7,120"],["極楓版",89.9,1598,"汽油","燃4,800 / 牌7,120"]]},{"n":"X-Trail","t":[["純粋版",99.9,1497,"汽油","燃4,800 / 牌7,120"],["精粋版",109.9,1497,"汽油","燃4,800 / 牌7,120"],["極粋版",118.5,1497,"汽油","燃4,800 / 牌7,120"],["e-Power",149.9,1497,"汽油油電混合","燃4,800 / 牌7,120"]]}]},{"b":"Mitsubishi","a":"三菱","s":[{"n":"Delica廂車","t":[["手排車型TQ148",74.8,2378,"汽油","燃7,710 / 牌3,600"],["自排車型TQ368",81.8,2378,"汽油","燃7,710 / 牌3,600"]]},{"n":"Delica貨車","t":[["底盤車 手排車型 TQ14T",56.9,2378,"汽油","燃7,710 / 牌3,600"],["標準貨床車 手排車型 TQ16W",59.1,2378,"汽油","燃7,710 / 牌3,600"],["底盤車 自排車型 TQ34T",60.6,2378,"汽油","燃7,710 / 牌3,600"],["標準貨床車 手排車型 TQ18W",61.1,2378,"汽油","燃7,710 / 牌3,600"],["標準貨床車 自排車型 TQ36W",63.0,2378,"汽油","燃7,710 / 牌3,600"],["標準貨床車 自排車型 TQ38W",64.8,2378,"汽油","燃7,710 / 牌3,600"]]},{"n":"Outlander","t":[["雅緻版",116.9,1499,"汽油","燃4,800 / 牌7,120"],["臻選版",128.9,1499,"汽油","燃4,800 / 牌7,120"],["S-AWC極上版",138.9,1499,"汽油","燃4,800 / 牌7,120"]]},{"n":"XForce","t":[["樂享版",79.9,1499,"汽油","燃4,800 / 牌7,120"],["酷享版",82.9,1499,"汽油","燃4,800 / 牌7,120"],["狂享版",84.2,1499,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"Mazda","a":"馬自達","s":[{"n":"CX-30","t":[["20S Ace Edition",88.8,1998,"汽油","燃6,180 / 牌11,230"],["20S Premium",98.8,1998,"汽油","燃6,180 / 牌11,230"],["20S Signature",104.8,1998,"汽油","燃6,180 / 牌11,230"],["20S Air Edition",108.8,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"CX-5","t":[["25S AWD Elite",94.9,2488,"汽油","燃7,200 / 牌15,210"],["25S AWD Exclusive",108.9,2488,"汽油","燃7,200 / 牌15,210"],["25S AWD Premium",114.9,2488,"汽油","燃7,200 / 牌15,210"],["25S AWD Premium Plus",116.9,2488,"汽油","燃7,200 / 牌15,210"]]},{"n":"CX-60","t":[["25S Elite Plus",129.9,2488,"汽油","燃7,200 / 牌15,210"],["25S AWD Exclusive",139.9,2488,"汽油","燃7,200 / 牌15,210"],["33T AWD Premium Sport",171.9,3283,"汽油","燃8,640 / 牌28,220"]]},{"n":"CX-90","t":[["33T AWD Elite Plus",171.9,3283,"汽油","燃8,640 / 牌28,220"],["33T AWD Premium",189.9,3283,"汽油","燃8,640 / 牌28,220"],["33T AWD Premium Captain Seat",201.9,3283,"汽油","燃8,640 / 牌28,220"]]},{"n":"Mazda2","t":[["淬鍊版",64.9,1496,"汽油","燃4,800 / 牌7,120"]]},{"n":"Mazda3 五門","t":[["20S Ace Edition",88.8,1998,"汽油","燃6,180 / 牌11,230"],["20S Signature",99.8,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mazda3 四門","t":[["20S Ace Edition",88.8,1998,"汽油","燃6,180 / 牌11,230"],["20S Signature",99.8,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"MX-5","t":[["MX-5",140.0,1998,"汽油","燃6,180 / 牌11,230"],["MX-5 RS",150.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"MX-5 RF","t":[["MX-5 RF",159.0,1998,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Ford","a":"福特","s":[{"n":"Mustang","t":[["EcoBoost Premium",170.9,2261,"汽油","燃6,180 / 牌11,230"],["GT Premium",215.9,5038,"汽油","燃12,180 / 牌46,170"],["Dark Horse Premium",235.9,5038,"汽油","燃12,180 / 牌46,170"]]},{"n":"Ranger","t":[["Wildtrak",179.8,2993,"柴油","燃5,940 / 牌4,500"],["Raptor",208.8,2956,"汽油","燃9,900 / 牌4,500"]]},{"n":"Territory","t":[["1.5T 渦輪躍境版",95.9,1490,"汽油","燃4,800 / 牌7,120"],["1.5T Per4mance Hybrid越界版",110.9,1490,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Tourneo Connect","t":[["Trend",119.8,1968,"柴油","燃3,708 / 牌11,230"],["Active",129.8,1968,"柴油","燃3,708 / 牌11,230"]]},{"n":"Tourneo Custom","t":[["Kombi Trend 6座",151.8,1996,"柴油","燃3,708 / 牌11,230"],["Kombi Trend 9座",158.8,1996,"柴油","燃3,708 / 牌11,230"],["Kombi Limited 8座",166.8,1996,"柴油","燃3,708 / 牌11,230"],["Bus Titanium Pro 8座",188.8,1996,"柴油","燃3,708 / 牌11,230"]]}]},{"b":"Hyundai","a":"現代","s":[{"n":"Custin","t":[["GLT-A",130.9,1497,"汽油","燃4,800 / 牌7,120"],["GLT-B",147.9,1497,"汽油","燃4,800 / 牌7,120"],["GLT-C",155.9,1975,"汽油","燃6,180 / 牌11,230"],["GLT-D",158.9,1975,"汽油","燃6,180 / 牌11,230"],["Royal",163.9,1497,"汽油","燃4,800 / 牌7,120"]]},{"n":"Inster","t":[["EV400-A",94.9,0,"純電動",""],["EV400-B",104.9,0,"純電動",""],["EV450",109.9,0,"純電動",""]]},{"n":"Ioniq 5","t":[["EV520",159.9,0,"純電動",""],["EV650",187.9,0,"純電動",""]]},{"n":"Ioniq 5 N","t":[["Ioniq 5 N",264.9,0,"純電動",""]]},{"n":"Kona Hybrid","t":[["GLH-A",98.9,1580,"汽油油電混合","燃4,800 / 牌7,120"],["GLH-B",109.9,1580,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Mufasa","t":[["GLB",89.9,1999,"汽油","燃6,180 / 牌11,230"],["GLC",94.9,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"Palisade","t":[["旗艦",258.0,2497,"汽油油電混合","燃7,200 / 牌15,210"],["Calligraphy",288.0,2497,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"Porter II","t":[["標準鐵床 6速手排",77.8,2497,"柴油","燃5,940 / 牌4,500"],["標準鐵床 5速手自排",81.8,2497,"柴油","燃5,940 / 牌4,500"],["豪華鐵床 5速手自排",83.8,2497,"柴油","燃5,940 / 牌4,500"],["雙廂鐵床 5速手自排",98.8,2497,"柴油","燃5,940 / 牌4,500"]]},{"n":"Santa Fe","t":[["GLTH-A",172.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["GLTH-B",189.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["GLTH-C Premium",199.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["GLTH-Calligraphy",215.9,1598,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Staria","t":[["GLD-A豪華",164.8,2199,"柴油","燃3,708 / 牌11,230"],["GLTH-A豪華",175.8,1598,"汽油油電混合","燃4,800 / 牌7,120"],["GLD-C旗艦",178.8,2199,"柴油","燃3,708 / 牌11,230"],["GLTH-C旗艦",189.8,1598,"汽油油電混合","燃4,800 / 牌7,120"],["GLTH-CEO",228.8,1598,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Staria Van","t":[["Van",126.8,2199,"柴油","燃4,626 / 牌3,600"],["Camper豪華款",150.4,2199,"柴油","燃4,626 / 牌3,600"],["Camper旗艦款",159.4,2199,"柴油","燃4,626 / 牌3,600"]]},{"n":"Tucson L","t":[["GLT-A",99.9,1598,"汽油","燃4,800 / 牌7,120"],["GLT-B",110.9,1598,"汽油","燃4,800 / 牌7,120"],["Premium-A 客車版",111.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["Premium-B 客車版",118.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["Premium-C 客車版",125.9,1598,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Venue","t":[["GLA",73.9,1598,"汽油","燃4,800 / 牌7,120"],["GLB",76.9,1598,"汽油","燃4,800 / 牌7,120"],["GLB雙色",77.9,1598,"汽油","燃4,800 / 牌7,120"],["GLC",81.9,1598,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"Kia","a":"起亞","s":[{"n":"Carnival","t":[["Trendy",167.9,2151,"柴油","燃3,708 / 牌11,230"],["Apex",187.9,2151,"柴油","燃3,708 / 牌11,230"],["Signature",208.9,2151,"柴油","燃3,708 / 牌11,230"]]},{"n":"Ceed Sportswagon","t":[["Apex Mild Hybrid",112.9,1482,"汽油","燃4,800 / 牌7,120"]]},{"n":"EV6","t":[["Light標準版",166.9,0,"純電動",""],["Air增程版",197.9,0,"純電動",""],["GT-Line增程版",208.9,0,"純電動",""]]},{"n":"EV9","t":[["Earth RWD",279.9,0,"純電動",""],["GT-Line AWD",299.9,0,"純電動",""]]},{"n":"K2500","t":[["2WD單廂手排",76.8,2497,"柴油","燃5,940 / 牌4,500"],["2WD大單廂手排",79.8,2497,"柴油","燃5,940 / 牌4,500"],["2WD單廂自排",80.8,2497,"柴油","燃5,940 / 牌4,500"],["2WD大單廂自排",83.8,2497,"柴油","燃5,940 / 牌4,500"],["4WD單廂手排",92.8,2497,"柴油","燃5,940 / 牌4,500"],["2WD雙廂手排",93.8,2497,"柴油","燃5,940 / 牌4,500"],["2WD雙廂自排",98.8,2497,"柴油","燃5,940 / 牌4,500"],["4WD雙廂手排",102.8,2497,"柴油","燃5,940 / 牌4,500"]]},{"n":"Picanto","t":[["Trendy",59.9,1197,"汽油","燃4,320 / 牌4,320"],["Apex",67.9,1197,"汽油","燃4,320 / 牌4,320"]]},{"n":"Sorento","t":[["Turbo-Hybrid Trendy 7人座",169.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["Turbo-Hybrid Apex 7人座",179.9,1598,"汽油油電混合","燃4,800 / 牌7,120"],["Turbo-Hybrid Signature 7人座",194.9,1598,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"Sportage","t":[["Turbo-Hybrid Trendy",119.9,1598,"汽油","燃4,800 / 牌7,120"],["Turbo-Hybrid Apex",129.9,1598,"汽油","燃4,800 / 牌7,120"],["Turbo-Hybrid Signature",134.9,1598,"汽油","燃4,800 / 牌7,120"],["X-Line 4WD",138.9,1598,"汽油","燃4,800 / 牌7,120"]]},{"n":"Stonic","t":[["Signature",89.9,998,"汽油","燃4,320 / 牌4,320"]]}]},{"b":"MG","a":"名爵","s":[{"n":"G50 Plus","t":[["旗艦版",108.5,1490,"汽油","燃4,800 / 牌7,120"]]},{"n":"HS","t":[["HS 1.5T旗艦版",93.9,1490,"汽油","燃4,800 / 牌7,120"],["HS 2.0T AWD旗艦版",109.9,1995,"汽油","燃6,180 / 牌11,230"],["HS PHEV馭電版",124.9,1490,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"MG4","t":[["MG4 旗艦版",99.9,0,"純電動",""],["MG4 Xpower",118.9,0,"純電動",""]]},{"n":"ZS","t":[["1.5L玩家版",69.9,1498,"汽油","燃4,800 / 牌7,120"],["1.5L玩美版",72.9,1498,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"Luxgen","a":"納智捷","s":[{"n":"n⁷","t":[["5人純粹版",99.9,0,"純電動",""],["LR 5人粹鍊版",119.9,0,"純電動",""],["LR 5人粹鍊+版",124.9,0,"純電動",""],["5人亮點版",129.9,0,"純電動",""],["7人亮點版",134.9,0,"純電動",""],["LR 5 人亮點版",144.9,0,"純電動",""],["LR 7 人亮點版",149.9,0,"純電動",""]]},{"n":"U6 Neo","t":[["環景勁化版",75.9,1798,"汽油","燃4,800 / 牌7,120"],["黑⁺特仕版",75.9,1798,"汽油","燃4,800 / 牌7,120"]]},{"n":"URX Neo","t":[["5人大生活家版",83.9,1798,"汽油","燃4,800 / 牌7,120"],["黑⁺特仕版",83.9,1798,"汽油","燃4,800 / 牌7,120"],["7人樂活版",86.9,1798,"汽油","燃4,800 / 牌7,120"],["7人大生活家版",100.9,1798,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"CMC","a":"中華汽車","s":[{"n":"E300","t":[["CME3W木床貨車",91.8,0,"純電動",""],["CME31封窗貨車",96.1,0,"純電動",""],["CME33非封窗貨車",96.1,0,"純電動",""],["CME35/CMEB5廂型客車",100.3,0,"純電動",""]]},{"n":"ET35","t":[["底盤車VR34T",138.9,0,"純電動",""],["底盤車VR38T",139.9,0,"純電動",""],["木床車VR34W",141.9,0,"純電動",""],["木床車VR38W",142.9,0,"純電動",""]]},{"n":"J Space廂型車","t":[["2人標準型CQ232",55.3,1498,"汽油","燃4,800 / 牌2,700"],["5人標準型CQ235",57.3,1498,"汽油","燃4,800 / 牌2,700"],["2人精緻型CQ322(訂作車)",60.8,1498,"汽油","燃4,800 / 牌2,700"],["5人精緻型CQ325",61.3,1498,"汽油","燃4,800 / 牌2,700"],["5人豪華型CQ335",64.3,1498,"汽油","燃4,800 / 牌2,700"],["5人Cossi版CQ375/CQ3C5",67.8,1498,"汽油","燃4,800 / 牌2,700"],["5人探險型CQ435(訂作車)",68.5,1498,"汽油","燃4,800 / 牌2,700"],["5人豪華型客車CQ333(訂作車)",69.3,1498,"汽油","燃4,800 / 牌7,120"],["8人尊貴型客車CQ338",69.5,1498,"汽油","燃4,800 / 牌2,700"],["5人Cossi版客車CQ373/CQ3C3(訂作車)",72.8,1498,"汽油","燃4,800 / 牌7,120"],["8人Cossi版客車CQ378",74.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"J Space貨車","t":[["木床CQ21W",51.7,1498,"汽油","燃4,800 / 牌2,700"],["木床CQ23W",53.2,1498,"汽油","燃4,800 / 牌2,700"],["底盤CQ33T(訂作車)",55.2,1498,"汽油","燃4,800 / 牌2,700"],["木床CQ33W",56.2,1498,"汽油","燃4,800 / 牌2,700"],["木床CQ35W",58.7,1498,"汽油","燃4,800 / 牌2,700"],["木床CQ43W",60.8,1498,"汽油","燃4,800 / 牌2,700"]]},{"n":"P350 Hybrid","t":[["底盤車(UK22T)",74.9,2378,"汽油油電混合","燃0 / 牌0"],["標準貨床車(UK22W)",77.0,2378,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"Veryca A190貨車","t":[["C421R鐵床(5MT)",48.1,1488,"汽油","燃4,800 / 牌2,700"],["C421F鐵板(5MT)",48.4,1488,"汽油","燃4,800 / 牌2,700"],["C421W木床(5MT)",49.2,1488,"汽油","燃4,800 / 牌2,700"],["4WD C442W木床(5MT)",56.2,1488,"汽油","燃4,800 / 牌2,700"]]},{"n":"Zinger","t":[["5人座標緻型",72.9,1481,"汽油","燃4,800 / 牌7,120"],["5人座精選型",78.9,1481,"汽油","燃4,800 / 牌7,120"],["5人座尊榮型",80.9,1481,"汽油","燃4,800 / 牌7,120"],["5人座旗艦型",83.5,1481,"汽油","燃4,800 / 牌7,120"],["7人座豪華型",87.5,1481,"汽油","燃4,800 / 牌7,120"],["7人座旗艦型",92.5,1481,"汽油","燃4,800 / 牌7,120"]]},{"n":"Zinger Pick Up","t":[["三開型",64.4,2378,"汽油","燃7,710 / 牌3,600"],["晶鑽型",70.0,2378,"汽油","燃7,710 / 牌3,600"]]}]},{"b":"Foxtron","a":"鴻華先進","s":[{"n":"Bria","t":[["Elegant",89.9,0,"純電動",""],["Emerge",104.9,0,"純電動",""],["Pioneer",114.9,0,"純電動",""]]},{"n":"Cavira","t":[["Emerge長里程單馬達",123.9,0,"純電動",""],["Pioneer長里程性能版雙馬達",138.9,0,"純電動",""]]}]},{"b":"Tesla","a":"特斯拉","s":[{"n":"Model 3","t":[["Model 3 Long Rage RWD",174.99,0,"純電動",""],["Model 3 Performance",233.79,0,"純電動",""]]},{"n":"Model Y","t":[["RWD後輪驅動",189.99,0,"純電動",""],["Long Range AWD全輪驅動",229.99,0,"純電動",""],["Performance全輪驅動",249.99,0,"純電動",""]]}]},{"b":"Mercedes-Benz","a":"賓士","s":[{"n":" Mercedes-AMG GT 4-Door Coupé","t":[["GT 53",483.0,0,"純電動",""],["GT 63",845.0,0,"純電動",""]]},{"n":"A-Class","t":[["A 180 摘星版",165.0,1332,"汽油","燃4,800 / 牌7,120"]]},{"n":"A-Class Sedan","t":[["A 180 Sedan 進化版",186.0,1332,"汽油","燃4,800 / 牌7,120"]]},{"n":"B-Class","t":[["B 180 進化版",180.0,1332,"汽油","燃4,800 / 牌7,120"]]},{"n":"C-Class","t":[["C 180 星耀版",225.0,1496,"汽油","燃4,800 / 牌7,120"],["C 200 星耀版",261.0,1496,"汽油","燃4,800 / 牌7,120"],["C 300 星耀版",305.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"C-Class Estate","t":[["C 200 Estate 星耀版",266.0,1496,"汽油","燃4,800 / 牌7,120"],["C 300 Estate 星耀版",310.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"CLA","t":[["CLA 180",192.0,1499,"汽油","燃4,800 / 牌7,120"],["CLA 220",225.0,1499,"汽油","燃4,800 / 牌7,120"]]},{"n":"CLA Shooting Brake","t":[["CLA 180 Shooting Brake",199.0,1499,"汽油","燃4,800 / 牌7,120"]]},{"n":"CLA Shooting Brake with EQ technology","t":[["CLA 200 Shooting Brake with EQ technology",194.0,0,"純電動",""],["CLA 250+ Shooting Brake with EQ technology",227.0,0,"純電動",""]]},{"n":"CLA with EQ Technology","t":[["CLA 200 with EQ Technology",187.0,0,"純電動",""],["CLA 250+ with EQ Technology",220.0,0,"純電動",""]]},{"n":"CLE Cabriolet","t":[["CLE 200 Cabriolet",322.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"CLE Coupé","t":[["CLE 200 Coupé",289.0,1999,"汽油","燃6,180 / 牌11,230"],["CLE 300 4Matic Coupé",343.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"E-Class","t":[["E 200 星耀版",301.0,1999,"汽油","燃6,180 / 牌11,230"],["E 300 星耀版",355.0,1999,"汽油","燃6,180 / 牌11,230"],["E 300 Exclusive",362.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"E-Class Estate","t":[["E200 Estate 星耀版",327.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"Electric G-Class","t":[["G580 with EQ Technology",809.0,0,"純電動",""]]},{"n":"EQB","t":[["EQB 250＋",222.0,0,"純電動",""],["EQB 300 4Matic",267.0,0,"純電動",""]]},{"n":"EQE","t":[["EQE 350+",331.0,0,"純電動",""]]},{"n":"EQE SUV","t":[["300",300.0,0,"純電動",""],["350 4Matic",359.0,0,"純電動",""]]},{"n":"EQS","t":[["EQS 450+",588.0,0,"純電動",""]]},{"n":"EQS SUV","t":[["450 4Matic",603.0,0,"純電動",""]]},{"n":"G-Class","t":[["G 450d",699.0,2989,"柴油","燃4,320 / 牌15,210"],["G 500",796.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"GLA","t":[["GLA 180 摘星版",190.0,1332,"汽油","燃4,800 / 牌7,120"],["GLA 200 摘星版",216.0,1332,"汽油","燃4,800 / 牌7,120"]]},{"n":"GLB","t":[["GLB 200 5座",215.0,1499,"汽油","燃4,800 / 牌7,120"],["GLB 200 AMG Line 7座",236.0,1499,"汽油","燃4,800 / 牌7,120"]]},{"n":"GLB electric","t":[["GLB 200 electric Progressive 5 座",199.0,0,"純電動",""],["GLB 250+ electric Progressive 5 座",219.0,0,"純電動",""],["GLB 250+ electric AMG Line 7座",241.0,0,"純電動",""]]},{"n":"GLC","t":[["GLC 200 4Matic 星耀版",276.0,1999,"汽油","燃6,180 / 牌11,230"],["GLC 300 4Matic 星耀版",321.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"GLC Coupé","t":[["GLC 200 4Matic Coupé 星耀版",297.0,1999,"汽油","燃6,180 / 牌11,230"],["GLC 300 4Matic Coupé 星耀版",338.0,1999,"汽油","燃6,180 / 牌11,230"]]},{"n":"GLC electric","t":[["GLC 250 electric Avantgarde",254.0,0,"純電動",""],["GLC 250 electric AMG Line",279.0,0,"純電動",""],["GLC 300 4Matic electric AMG Line",289.0,0,"純電動",""],["GLC 400 4Matic electric AMG Line",333.0,0,"純電動",""]]},{"n":"GLE","t":[["GLE 300 d 4Matic 星耀版",343.0,1993,"柴油","燃3,708 / 牌11,230"],["GLE 450 4Matic 星耀版",415.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"GLE Coupé","t":[["GLE 300 d 4Matic Coupé 星耀版",367.0,1993,"柴油","燃3,708 / 牌11,230"]]},{"n":"GLS","t":[["GLS 450 4Matic",503.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG A-Class","t":[["A 35 4Matic 摘星版",243.0,1991,"汽油","燃6,180 / 牌11,230"],["A 45 S 4Matic+ 進化版",349.0,1991,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mercedes-AMG C-Class","t":[["C 43 4Matic 星耀版",391.0,1991,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mercedes-AMG C-Class Estate","t":[["C 43 4Matic Estate 星耀版",405.0,1991,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mercedes-AMG CLE Cabriolet","t":[["CLE 53 4Matic+ Cabriolet",481.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG CLE Coupé","t":[["CLE 53 4Matic+",439.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG E-Class","t":[["E 53 Hybrid 4Matic+ 星耀版",492.0,2999,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG G-Class","t":[["G 63",994.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"Mercedes-AMG GLA","t":[["GLA 35 4Matic 摘星版",274.0,1991,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mercedes-AMG GLC","t":[["53 4Matoc+",416.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG GLC Coupé","t":[["53 4Matic+ Coupé",429.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG GLE","t":[["GLE 53 4Matic+ 星夜版",457.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG GLE Coupé","t":[["GLE 53 4Matic+ Coupé 星夜版",490.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG GT","t":[["GT 43 Coupé",648.0,1991,"汽油","燃6,180 / 牌11,230"],["GT 63 S E Performance Coupé",1077.0,3982,"汽油油電混合","燃9,810 / 牌28,220"]]},{"n":"Mercedes-AMG GT 4-Door Coupé","t":[["GT 43 4Matic+",579.0,2999,"汽油","燃7,200 / 牌15,210"]]},{"n":"Mercedes-AMG SL","t":[["SL 43",677.0,1991,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mercedes-Maybach EQS SUV","t":[["EQS 680 SUV",970.0,0,"純電動",""]]},{"n":"Mercedes-Maybach GLS","t":[["GLS 600 4Matic",1147.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"Mercedes-Maybach S-Class","t":[["S 580",1214.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"Mercedes-Maybach SL","t":[["SL 680 Monogram Series",1196.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"S-Class","t":[["S 350 d",499.0,2989,"柴油","燃4,320 / 牌15,210"],["S 450 4Matic L",599.0,2999,"汽油","燃7,200 / 牌15,210"],["S 450 4Matic L Exclusive",675.0,2999,"汽油","燃7,200 / 牌15,210"],["S 580 4Matic L Exclusive",855.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"V-Class","t":[["Vito Tourer 摘星版",210.0,1950,"柴油","燃3,708 / 牌11,230"],["V 220 d Avantgarde 星耀版",263.0,1950,"柴油","燃3,708 / 牌11,230"],["V 250 d Avantgarde 星耀版",287.0,1950,"柴油","燃3,708 / 牌11,230"],["V 250 d Exclusive 星耀版",360.0,1950,"柴油","燃3,708 / 牌11,230"]]}]},{"b":"BMW","a":"寶馬","s":[{"n":"1 Series","t":[["120 Sport",155.0,1499,"汽油","燃4,800 / 牌7,120"],["120 M Sport",183.0,1499,"汽油","燃4,800 / 牌7,120"],["M135 xDrive",268.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"2 Series Active Tourer","t":[["218i Luxury限量版",155.0,1499,"汽油","燃4,800 / 牌7,120"],["220i",178.0,1499,"汽油","燃4,800 / 牌7,120"],["220i Luxury",195.0,1499,"汽油","燃4,800 / 牌7,120"]]},{"n":"2 Series Coupé","t":[["220i M Sport Apex極致版",217.0,1998,"汽油","燃6,180 / 牌11,230"],["M240i xDrive",306.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"2 Series Gran Coupé","t":[["220 M Racing Edition",190.0,1499,"汽油","燃4,800 / 牌7,120"],["M235 xDrive Racing Edition",275.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"3 Series","t":[["318i Sport",219.0,1998,"汽油","燃6,180 / 牌11,230"],["320i M Sport",249.0,1998,"汽油","燃6,180 / 牌11,230"],["330i M Sport",299.0,1998,"汽油","燃6,180 / 牌11,230"],["M340i xDrive",368.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"3 Series Touring","t":[["318i Sport",199.0,1998,"汽油","燃6,180 / 牌11,230"],["318i M Sport",225.0,1998,"汽油","燃6,180 / 牌11,230"],["320i M Racing Edition",264.0,1998,"汽油","燃6,180 / 牌11,230"],["330i M Sport",306.0,1998,"汽油","燃6,180 / 牌11,230"],["M340i xDrive",375.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"4 Series Convertible","t":[["430i xDrive M Sport",355.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"4 Series Coupé","t":[["420i M Racing Edition",269.0,1998,"汽油","燃6,180 / 牌11,230"],["430i M Racing Edition",322.0,1998,"汽油","燃6,180 / 牌11,230"],["M440i xDrive",388.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"4 Series Gran Coupé","t":[["420i M Racing Edition",271.0,1998,"汽油","燃6,180 / 牌11,230"],["430i M Racing Edition",324.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"5 Series","t":[["520i M Sport",299.0,1998,"汽油","燃6,180 / 牌11,230"],["530i M Sport",339.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"5 Series Touring","t":[["520i Touring M Sport",309.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"7 Series","t":[["735i Luxury",493.0,2998,"汽油","燃7,200 / 牌15,210"],["740i Luxury",600.0,2998,"汽油","燃7,200 / 牌15,210"],["740i Excellence",640.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"i5","t":[["eDrive40 M Sport",330.0,0,"純電動",""]]},{"n":"i5 Touring","t":[["eDrive40 M Sport",340.0,0,"純電動",""]]},{"n":"i7","t":[["eDrive50 Excellence",598.0,0,"純電動",""],["M70 xDrive",888.0,0,"純電動",""]]},{"n":"iX","t":[["xDrive45 Excellence",338.0,0,"純電動",""],["xDrive45 M Sport",368.0,0,"純電動",""],["xDrive60 M Sport",488.0,0,"純電動",""]]},{"n":"iX1","t":[["eDrive20 xLine",205.0,0,"純電動",""],["xDrive30 xLine",235.0,0,"純電動",""]]},{"n":"iX2","t":[["xDrive30 M Sport",243.0,0,"純電動",""]]},{"n":"iX3","t":[["40 Excellence",245.0,0,"純電動",""],["40 M Sport",268.0,0,"純電動",""],["50 xDrive M Sport",312.0,0,"純電動",""]]},{"n":"M2","t":[["M2自排",375.0,2993,"汽油","燃7,200 / 牌15,210"],["M2手排",375.0,2993,"汽油","燃7,200 / 牌15,210"]]},{"n":"M3","t":[["M3 Competition M xDrive",618.0,2993,"汽油","燃7,200 / 牌15,210"]]},{"n":"M3 Touring","t":[["M3 Competition Touring M xDrive",626.0,2993,"汽油","燃7,200 / 牌15,210"]]},{"n":"M4 Coupé","t":[["M4 Competition M xDrive",622.0,2993,"汽油","燃7,200 / 牌15,210"]]},{"n":"M5","t":[["M5",766.0,4395,"汽油油電混合","燃11,220 / 牌46,170"]]},{"n":"M5 Touring","t":[["M5 Touring",778.0,4395,"汽油油電混合","燃11,220 / 牌46,170"]]},{"n":"X1","t":[["sDrive18i M Sport",199.0,1499,"汽油","燃4,800 / 牌7,120"],["sDrive20i M Sport",220.0,1499,"汽油油電混合","燃4,800 / 牌7,120"]]},{"n":"X2","t":[["sDrive20i M Sport",225.0,1499,"汽油","燃4,800 / 牌7,120"],["M35i xDrive",289.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"X3","t":[["20 xDrive xLine",249.0,1998,"汽油","燃6,180 / 牌11,230"],["20 xDrive M Sport",277.0,1998,"汽油","燃6,180 / 牌11,230"],["M50 xDrive Pure Edition",339.0,2998,"汽油","燃7,200 / 牌15,210"],["M50 xDrive",383.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"X5","t":[["xDrive30d M Sport鉑金版",354.0,2993,"柴油","燃4,320 / 牌15,210"],["xDrive40i M Sport鉑金版",399.0,2998,"汽油","燃7,200 / 牌15,210"]]},{"n":"X6","t":[["xDrive40i M Sport鉑金版",406.0,2998,"汽油","燃7,200 / 牌15,210"],["M60i xDrive",565.0,4395,"汽油","燃11,220 / 牌46,170"]]},{"n":"X6 M","t":[["X6 M Competition",760.0,4395,"汽油","燃11,220 / 牌46,170"]]},{"n":"X7","t":[["xDrive40i",529.0,2998,"汽油","燃7,200 / 牌15,210"],["M60i xDrive",716.0,4395,"汽油","燃11,220 / 牌46,170"]]},{"n":"XM","t":[["XM",889.0,4395,"汽油油電混合","燃11,220 / 牌46,170"]]},{"n":"Z4","t":[["Z4 M40i",372.0,2998,"汽油","燃7,200 / 牌15,210"]]}]},{"b":"Audi","a":"奧迪","s":[{"n":"A3 Sportback","t":[["30 TFSI享馭版",142.0,1498,"汽油","燃4,800 / 牌7,120"],["35 TFSI advanced進化版",158.0,1498,"汽油","燃4,800 / 牌7,120"],["35 TFSI S line運動版",182.0,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"A5","t":[["TFSI 110 kW advanced進化版",227.0,1984,"汽油","燃6,180 / 牌11,230"],["TFSI 110 kW S line運動版",239.7,1984,"汽油","燃6,180 / 牌11,230"],["TFSI 150 kW S line運動版",268.5,1984,"汽油","燃6,180 / 牌11,230"],["S5",367.1,2995,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"A5 Avant","t":[["TFSI 110 kW advanced進化版",227.0,1984,"汽油","燃6,180 / 牌11,230"],["TFSI 110 kW S line運動版",239.7,1984,"汽油","燃6,180 / 牌11,230"],["TFSI 150 kW S line運動版",268.5,1984,"汽油","燃6,180 / 牌11,230"],["S5 Avant",367.1,2995,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"A6","t":[["TFSI 150kW",288.0,1984,"汽油","燃6,180 / 牌11,230"],["TFSI 200kW quattro S line運動版",346.0,1984,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"A6 Avant","t":[["TFSI 150kW",298.0,1984,"汽油","燃6,180 / 牌11,230"],["TFSI 200kW quattro S line運動版",356.0,1984,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"A6 Avant e-tron","t":[["Avant e-tron",280.0,0,"純電動",""],["Avant e-tron performance",340.0,0,"純電動",""],["S6 Avant e-tron",480.0,0,"純電動",""]]},{"n":"A6 Sportback e-tron","t":[["Sportback e-tron",280.0,0,"純電動",""],["Sportback e-tron performance",340.0,0,"純電動",""],["S6 Sportback e-tron",480.0,0,"純電動",""]]},{"n":"A8","t":[["A8 55 TFSI quattro 享馭版",462.0,2995,"汽油","燃7,200 / 牌15,210"],["A8 55 TFSI quattro S line Black",474.0,2995,"汽油","燃7,200 / 牌15,210"],["A8 L 55 TFSI quattro享馭版",581.0,2995,"汽油","燃7,200 / 牌15,210"],["A8 L 55 TFSI quattro S line Black",593.0,2995,"汽油","燃7,200 / 牌15,210"]]},{"n":"Q2","t":[["35 TFSI advanced進化版",139.9,1498,"汽油","燃4,800 / 牌7,120"],["35 TFSI S line運動版",169.9,1498,"汽油","燃4,800 / 牌7,120"],["SQ2",245.0,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Q3","t":[["TFSI 110 kW advanced進化版",191.0,1498,"汽油","燃4,800 / 牌7,120"],["TFSI quattro 150 kW S line運動版",228.0,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Q3 Sportback","t":[["TFSI 110 kW advanced進化版",198.0,1498,"汽油","燃4,800 / 牌7,120"],["TFSI quattro 150 kW S line運動版",235.0,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Q4 e-tron","t":[["45 Advanced進化版",219.0,0,"純電動",""],["55 quattro S line運動板",240.0,0,"純電動",""]]},{"n":"Q5","t":[["TFSI 150 kW advanced進化版",240.0,1984,"汽油油電混合","燃6,210 / 牌11,230"],["TFSI quattro 150 kW advanced進化版",257.0,1984,"汽油油電混合","燃6,210 / 牌11,230"],["TFSI quattro 150 kW S line運動版",280.0,1984,"汽油油電混合","燃6,210 / 牌11,230"],["SQ5",341.5,2994,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"Q5 Sportback","t":[["TFSI 150 kW advanced進化版",251.0,1984,"汽油油電混合","燃6,210 / 牌11,230"],["TFSI quattro 150 kW advanced進化版",268.0,1984,"汽油油電混合","燃6,210 / 牌11,230"],["TFSI quattro 150 kW S line運動版",291.0,1984,"汽油油電混合","燃6,210 / 牌11,230"],["SQ5 Sportback",352.5,2994,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"Q6 e-tron","t":[["Q6 e-tron",276.0,0,"純電動",""],["Q6 e-tron quattro S line運動版",326.0,0,"純電動",""],["SQ6 e-tron",360.0,0,"純電動",""]]},{"n":"Q6 Sportback e-tron","t":[["Q6 Sportback e-tron",287.0,0,"純電動",""],["Q6 Sportback e-tron quattro S line運動版",337.0,0,"純電動",""],["SQ6 Sportback e-tron",370.0,0,"純電動",""]]},{"n":"Q8","t":[["55 TFSI quattro S line運動版",413.0,2995,"汽油","燃7,200 / 牌15,210"],["55 TFSI quattro S line Black Edition",423.0,2995,"汽油","燃7,200 / 牌15,210"]]},{"n":"RS 3 Sedan","t":[["RS 3 Sedan",359.3,2480,"汽油","燃7,200 / 牌15,210"]]},{"n":"RS 3 Sportback","t":[["RS 3 Sportback",350.3,2480,"汽油","燃7,200 / 牌15,210"]]},{"n":"RS 5","t":[["RS 5",591.0,2894,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"RS 5 Avant","t":[["RS 5 Avant",591.0,2894,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"RS Q3","t":[["RS Q3",354.0,2480,"汽油","燃7,200 / 牌15,210"]]},{"n":"RS Q3 Sportback","t":[["RS Q3 Sportback",365.5,2480,"汽油","燃7,200 / 牌15,210"]]},{"n":"RS Q8","t":[["RS Q8 performance",820.0,3996,"汽油","燃9,810 / 牌28,220"]]}]},{"b":"Volkswagen","a":"福斯","s":[{"n":"Golf","t":[["280 eTSI Life Premium",118.8,1498,"汽油","燃4,800 / 牌7,120"],["280 eTSI Style",131.8,1498,"汽油","燃4,800 / 牌7,120"],["280 eTSI R-Line",141.8,1498,"汽油","燃4,800 / 牌7,120"],["GTI",159.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Golf R","t":[["Golf R Black Edition",207.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Golf R Variant","t":[["Golf R Variant",220.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Golf Variant","t":[["280 eTSI Style",138.8,1498,"汽油","燃4,800 / 牌7,120"],["280 e-TSI R-Line",148.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Passat Variant","t":[["330 TSI Elegance",157.8,1984,"汽油","燃6,180 / 牌11,230"],["330 TSI R-Line",182.8,1984,"汽油","燃6,180 / 牌11,230"],["430 TSI R-Line Performance",197.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Polo","t":[["230 TSI Life",88.8,999,"汽油","燃4,320 / 牌4,320"],["230 TSI Tech",92.8,999,"汽油","燃4,320 / 牌4,320"],["230 TSI Style",96.8,999,"汽油","燃4,320 / 牌4,320"],["GTI",124.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"T-Cross","t":[["230 TSI Life",89.8,999,"汽油","燃4,320 / 牌4,320"],["230 TSI Tech",99.8,999,"汽油","燃4,320 / 牌4,320"],["230 TSI Style Design",106.8,999,"汽油","燃4,320 / 牌4,320"]]},{"n":"T-Roc","t":[["280 eTSI Style Design",129.8,1498,"汽油","燃4,800 / 牌7,120"],["280 eTSI Style Design極夜曜影版",131.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Tiguan","t":[["208 eTSI Elegance",139.8,1498,"汽油","燃4,800 / 牌7,120"],["280 eTSI Elegance Premium",150.8,1498,"汽油","燃4,800 / 牌7,120"],["330 TSI Elegance Premium",169.8,1984,"汽油","燃6,180 / 牌11,230"],["430 TSI R-Line Performance",198.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Touran","t":[["280 TSI Life",142.8,1498,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"Volkswagen Commercial Vehicles","a":"福斯商旅","s":[{"n":"Amarok","t":[["Style",179.9,1996,"柴油","燃4,626 / 牌3,600"],["PanAmericana",189.9,2993,"柴油","燃5,940 / 牌4,500"]]},{"n":"Caddy Cargo","t":[["短軸自排",89.8,1498,"汽油","燃4,800 / 牌2,700"]]},{"n":"Caddy Maxi","t":[["EsayLife",124.9,1968,"柴油","燃3,708 / 牌11,230"],["Life",143.8,1968,"柴油","燃3,708 / 牌11,230"],["Style",150.8,1968,"柴油","燃3,708 / 牌11,230"]]},{"n":"California","t":[["Beach Style",255.8,1968,"柴油","燃3,708 / 牌11,230"],["Ocean 4Motion",349.8,1968,"柴油","燃3,708 / 牌11,230"]]},{"n":"Caravelle","t":[["Life 150",173.8,1996,"柴油","燃3,708 / 牌11,230"],["Life 170",191.8,1996,"汽油","燃6,180 / 牌11,230"],["Life 4Motion",211.8,1996,"汽油","燃6,180 / 牌11,230"]]},{"n":"Crafter","t":[["Crafter Van長軸高頂9座客車",289.8,1968,"柴油","燃3,708 / 牌11,230"]]},{"n":"Grand California","t":[["Grand California 680",408.8,1968,"柴油","燃3,708 / 牌11,230"]]},{"n":"ID.Buzz LWB","t":[["Pro S",245.0,0,"純電動",""],["GTX",269.8,0,"純電動",""]]},{"n":"Multivan","t":[["Life",210.0,1984,"汽油","燃6,180 / 牌11,230"],["TDI",210.0,1968,"柴油","燃3,708 / 牌11,230"],["Style",257.0,1984,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Volvo","a":"富豪","s":[{"n":"EC40","t":[["Plus Single motor",179.0,0,"純電動",""],["Ultra Twin Motor",199.0,0,"純電動",""]]},{"n":"EX30","t":[["Single Extended Range Core",139.9,0,"純電動",""],["Single Extended Range Plus",159.99,0,"純電動",""],["Twin Motor Performance Ultra",174.99,0,"純電動",""]]},{"n":"EX40","t":[["Plus Single Motor",169.0,0,"純電動",""],["Ultra Twin Motor",189.0,0,"純電動",""]]},{"n":"EX90","t":[["Plus Single Motor",295.0,0,"純電動",""],["Ultra Twin Motor",355.0,0,"純電動",""],["Ultra Twin Motor Performance",379.0,0,"純電動",""]]},{"n":"V60","t":[["Plus B4",195.0,1969,"汽油","燃6,180 / 牌11,230"],["Ultra B4",220.0,1969,"汽油","燃6,180 / 牌11,230"],["Plus T8 AWD plug-in hybrid",240.6,1969,"汽油油電混合","燃6,210 / 牌11,230"],["Ultra T8 AWD plug-in hybrid",277.6,1969,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"XC40","t":[["Plus B3",169.0,1969,"汽油","燃6,180 / 牌11,230"],["Ultra B4",199.0,1969,"汽油","燃6,180 / 牌11,230"]]},{"n":"XC60","t":[["Plus B5 AWD",239.0,1969,"汽油","燃6,180 / 牌11,230"],["Ultra B5 AWD",269.0,1969,"汽油","燃6,180 / 牌11,230"],["Ultra T8 AWD plug-in Hybrid",299.0,1969,"汽油油電混合","燃6,210 / 牌11,230"]]},{"n":"XC90","t":[["B5 AWD Plus",295.6,1969,"汽油","燃6,180 / 牌11,230"],["B5 AWD Ultra",337.1,1969,"汽油","燃6,180 / 牌11,230"],["T8 AWD Plug in Hybrid Ultra",377.6,1969,"汽油油電混合","燃6,210 / 牌11,230"]]}]},{"b":"Porsche","a":"保時捷","s":[{"n":"718 Boxster","t":[["718 Boxster",352.0,1988,"汽油","燃6,180 / 牌11,230"],["718 Boxster Style Edition",416.0,1988,"汽油","燃6,180 / 牌11,230"],["718 Boxster S",452.0,2497,"汽油","燃7,200 / 牌15,210"],["718 Boxster GTS 4.0",497.0,3995,"汽油","燃9,810 / 牌28,220"],["718 Spyder RS",794.0,3996,"汽油","燃9,810 / 牌28,220"]]},{"n":"718 Cayman","t":[["718 Cayman",347.0,1988,"汽油","燃6,180 / 牌11,230"],["718 Cayman Style Edition",411.0,1988,"汽油","燃6,180 / 牌11,230"],["718 Cayman S",447.0,2497,"汽油","燃7,200 / 牌15,210"],["718 Cayman GTS 4.0",492.0,3995,"汽油","燃9,810 / 牌28,220"],["718 Cayman GT4 RS",778.0,3995,"汽油","燃9,810 / 牌28,220"]]},{"n":"911","t":[["Carrera",747.0,2981,"汽油","燃7,200 / 牌15,210"],["Carrera T",806.0,2981,"汽油","燃7,200 / 牌15,210"],["Carrera S",851.0,2981,"汽油","燃7,200 / 牌15,210"],["Carrera GTS",975.0,3591,"汽油油電混合","燃8,640 / 牌28,220"],["Carrera 4 GTS",1020.0,3591,"汽油油電混合","燃8,640 / 牌28,220"],["911 Dakar",1208.0,2981,"汽油","燃7,200 / 牌15,210"],["911 S/T",1610.0,3996,"汽油","燃9,810 / 牌28,220"]]},{"n":"911 Cabriolet","t":[["Carrera GTS Cabriolet",1050.0,2981,"汽油油電混合","燃7,200 / 牌15,210"],["Carrera 4 GTS Cabriolet",1095.0,2981,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"911 GT3","t":[["GT3",1103.0,3996,"汽油","燃9,810 / 牌28,220"],["GT3 With Touring Package",1103.0,3996,"汽油","燃9,810 / 牌28,220"]]},{"n":"911 Targa","t":[["Targa 4 GTS",1095.0,3591,"汽油油電混合","燃8,640 / 牌28,220"]]},{"n":"911 Turbo","t":[["911 Turbo",1128.0,3745,"汽油","燃9,810 / 牌28,220"],["911 Turbo S",1311.0,3745,"汽油","燃9,810 / 牌28,220"]]},{"n":"911 Turbo Cabriolet","t":[["Turbo S Cabriolet",1384.0,3745,"汽油","燃9,810 / 牌28,220"]]},{"n":"Cayenne","t":[["Cayenne",419.0,2995,"汽油","燃7,200 / 牌15,210"],["E-Hybrid",480.0,2995,"汽油油電混合","燃7,200 / 牌15,210"],["S",568.0,3996,"汽油","燃9,810 / 牌28,220"]]},{"n":"Cayenne Coupé","t":[["Cayenne",443.0,2995,"汽油","燃7,200 / 牌15,210"],["E-Hybrid",509.0,2995,"汽油油電混合","燃7,200 / 牌15,210"],["S",611.0,3996,"汽油","燃9,810 / 牌28,220"],["GTS",715.0,3996,"汽油","燃9,810 / 牌28,220"],["Turbo E-Hybrid",889.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["E-Hybrid With GT Package",1008.0,3996,"汽油油電混合","燃9,810 / 牌28,220"]]},{"n":"Cayenne Coupé Electric","t":[["Cayenne Coupé Electric",418.0,0,"純電動",""],["S",578.0,0,"純電動",""],["Turbo",758.0,0,"純電動",""]]},{"n":"Cayenne Electric","t":[["Cayenne Electric",398.0,0,"純電動",""],["Cayenne S Electric",568.0,0,"純電動",""],["Cayenne Turbo Electric",748.0,0,"純電動",""]]},{"n":"Macan","t":[["Macan",322.0,1984,"汽油","燃6,180 / 牌11,230"],["Macan T",348.0,1984,"汽油","燃6,180 / 牌11,230"],["Macan S",412.0,2894,"汽油","燃7,200 / 牌15,210"],["Macan GTS",502.0,2894,"汽油","燃7,200 / 牌15,210"]]},{"n":"Macan Electric","t":[["Macan Electric",358.0,0,"純電動",""],["Macan 4 Electric",373.0,0,"純電動",""],["Macan 4S Electric",429.0,0,"純電動",""],["Macan GTS Electric",492.0,0,"純電動",""],["Macan Turbo Electric",541.0,0,"純電動",""]]},{"n":"Panamera","t":[["Panamera",574.0,2894,"汽油","燃7,200 / 牌15,210"],["4",596.0,2894,"汽油","燃7,200 / 牌15,210"],["4S E-Hybrid",734.0,2894,"汽油油電混合","燃7,200 / 牌15,210"],["GTS",964.0,3996,"汽油","燃9,810 / 牌28,220"],["Turbo E-Hybrid",1173.0,3996,"汽油油電混合","燃9,810 / 牌28,220"]]},{"n":"Taycan","t":[["Taycan",416.0,0,"純電動",""],["4",444.0,0,"純電動",""],["Taycan Black Edition",489.0,0,"純電動",""],["4 Black Edition",503.0,0,"純電動",""],["4S",516.0,0,"純電動",""],["GTS",642.0,0,"純電動",""],["Turbo",754.0,0,"純電動",""],["Turbo S",909.0,0,"純電動",""],["Turbo GT",1032.0,0,"純電動",""],["Turbo GT with Weissach Package",1032.0,0,"純電動",""]]},{"n":"Taycan Cross Turismo","t":[["4",475.0,0,"純電動",""],["4S",542.0,0,"純電動",""],["Turbo",761.0,0,"純電動",""]]}]},{"b":"Subaru","a":"速霸陸","s":[{"n":"BRZ","t":[["2.4 MT Brembo",171.8,2387,"汽油","燃6,180 / 牌11,230"],["2.4 AT Brembo",172.8,2387,"汽油","燃6,180 / 牌11,230"]]},{"n":"Crosstrek","t":[["2.0 i-S EyeSight",114.8,1995,"汽油","燃6,180 / 牌11,230"]]},{"n":"E-Outback","t":[["E-Outback",169.8,0,"純電動","","限時優惠價169.8萬"]]},{"n":"Forester","t":[["2.5 i-L EyeSight",129.8,2498,"汽油","燃7,200 / 牌15,210"],["2.5 i-S EyeSight",135.8,2498,"汽油","燃7,200 / 牌15,210"],["2.5 i-S EyeSight e-Boxer Hybrid",149.8,2498,"汽油","燃7,200 / 牌15,210"]]},{"n":"Solterra","t":[["Solterra XT",169.8,0,"純電動",""]]},{"n":"WRX","t":[["High 4D 2.4 EyeSight",166.8,2387,"汽油","燃6,180 / 牌11,230"],["tS 4D 2.4 EyeSight",183.8,2387,"汽油","燃6,180 / 牌11,230"]]},{"n":"WRX Wagon","t":[["GT-S Wagon 2.4 EyeSight",169.8,2387,"汽油","燃6,180 / 牌11,230"],["tS Wagon 2.4 EyeSight",189.8,2387,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Suzuki","a":"鈴木","s":[{"n":"Carry","t":[["Carry",49.9,1462,"汽油","燃4,800 / 牌2,700"]]},{"n":"e Vitara","t":[["2WD",115.0,0,"純電動",""],["Allgrip-e",123.0,0,"純電動",""]]},{"n":"Jimny","t":[["Jimny",84.9,1462,"汽油","燃4,800 / 牌7,120"]]},{"n":"Swift","t":[["Swift",73.0,1197,"汽油","燃4,320 / 牌4,320"]]},{"n":"SX4 S-Cross","t":[["2WD",98.0,1373,"汽油","燃4,800 / 牌7,120"]]},{"n":"Vitara","t":[["S Allgrip",104.0,1373,"汽油","燃4,800 / 牌7,120"]]}]},{"b":"Škoda","a":"斯柯達","s":[{"n":"Fabia","t":[["1.0 TSI動能版",87.8,999,"汽油","燃4,320 / 牌4,320"],["1.0 TSI豪華動能版",92.8,999,"汽油","燃4,320 / 牌4,320"],["1.5 TSI豪華菁英版",101.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Kamiq","t":[["豪華動能版 TSI",102.8,999,"汽油","燃4,320 / 牌4,320"],["豪華菁英版 TSI",108.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Karoq","t":[["Sport",119.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Kodiaq","t":[["1.5 TSI e-TEC",154.8,1498,"汽油","燃4,800 / 牌7,120"],["2.0 TSI 4×4",174.8,1984,"汽油","燃6,180 / 牌11,230"],["RS 4×4",190.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Octavia","t":[["Joy",109.8,1498,"汽油","燃4,800 / 牌7,120"],["1.5 TSI e-TEC",121.8,1498,"汽油","燃4,800 / 牌7,120"],["RS",151.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Octavia Combi","t":[["1.5 TSI e-TEC",131.8,1498,"汽油","燃4,800 / 牌7,120"],["2.0 TSI 4×4",142.8,1984,"汽油","燃6,180 / 牌11,230"],["RS",161.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Scala","t":[["豪華動能版 TSI",100.8,999,"汽油","燃4,320 / 牌4,320"],["豪華菁英版TSI",106.8,1498,"汽油","燃4,800 / 牌7,120"]]},{"n":"Superb","t":[["1.5 TSI e-TEC",131.8,1498,"汽油","燃4,800 / 牌7,120"],["2.0 TSI Sportline",162.8,1984,"汽油","燃6,180 / 牌11,230"],["2.0 TSI 4×4 L&K",183.8,1984,"汽油","燃6,180 / 牌11,230"]]},{"n":"Superb Combi","t":[["1.5 TSI e-TEC",141.8,1498,"汽油","燃4,800 / 牌7,120"],["2.0 TSI Sportline",172.8,1984,"汽油","燃6,180 / 牌11,230"],["2.0 TSI 4×4 Sportplus",186.8,1984,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Peugeot","a":"寶獅","s":[{"n":"2008","t":[["GT Pack",119.8,1199,"汽油","燃4,320 / 牌4,320"],["GT Pack Cielo",124.8,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"208","t":[["208",99.8,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"3008","t":[["Allure",128.8,1199,"汽油","燃4,320 / 牌4,320"],["GT Cielo",148.8,1199,"汽油","燃4,320 / 牌4,320"],["GT Nappa Cielo",154.8,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"408","t":[["Allure",123.8,1199,"汽油","燃4,320 / 牌4,320"],["GT",137.8,1199,"汽油","燃4,320 / 牌4,320"],["GT Focal",141.8,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"5008","t":[["Allure",138.8,1199,"汽油","燃4,320 / 牌4,320"],["GT Cielo",158.8,1199,"汽油","燃4,320 / 牌4,320"],["GT Nappa Cielo",164.8,1199,"汽油","燃4,320 / 牌4,320"]]}]},{"b":"Citroën","a":"雪鐵龍","s":[{"n":"Berlingo","t":[["Max XL 7座",128.8,1499,"柴油","燃2,880 / 牌7,120"],["XTR XL 7座",135.8,1499,"柴油","燃2,880 / 牌7,120"]]},{"n":"Berlingo Van","t":[["Van XL 科技版",118.8,1499,"柴油","燃2,880 / 牌2,700"]]},{"n":"Berlingo短軸","t":[["Max M 5座",118.8,1499,"柴油","燃2,880 / 牌7,120"],["Max M 5座 Modutop",124.8,1499,"柴油","燃2,880 / 牌7,120"],["XTR M 5座 Modutop",131.8,1499,"柴油","燃2,880 / 牌7,120"]]},{"n":"C5 Aircross","t":[["Plus",126.8,1199,"汽油","燃4,320 / 牌4,320"],["Max",139.8,1199,"汽油","燃4,320 / 牌4,320"]]}]},{"b":"Opel","a":"歐寶","s":[{"n":"Astra","t":[["Elegance 都會版",117.9,1199,"汽油","燃4,320 / 牌4,320"],["GS 潮流版",123.9,1199,"汽油","燃4,320 / 牌4,320"],["GS 輕奢版",125.0,1199,"汽油","燃4,320 / 牌4,320"],["GS Premium 旗艦版",129.9,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"Combo","t":[["Life",126.9,1499,"柴油","燃2,880 / 牌7,120"],["Life Premium",133.9,1499,"柴油","燃2,880 / 牌7,120"]]},{"n":"Grandland","t":[["GS 皮椅特仕版",129.9,1199,"汽油","燃4,320 / 牌4,320"],["Business Elegance Modern+菁英版",137.9,1199,"汽油","燃4,320 / 牌4,320"],["Business Elegance Premium旗艦版",148.9,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"Mokka","t":[["Elegance",112.9,1199,"汽油","燃4,320 / 牌4,320"]]}]},{"b":"Infiniti","a":"無限","s":[{"n":"QX50","t":[["豪華領航",189.0,1997,"汽油","燃6,180 / 牌11,230"],["風尚領航",213.0,1997,"汽油","燃6,180 / 牌11,230"],["旗艦領航",245.0,1997,"汽油","燃6,180 / 牌11,230"]]},{"n":"QX55","t":[["風尚款",222.5,1997,"汽油","燃6,180 / 牌11,230"],["旗艦款",255.0,1997,"汽油","燃6,180 / 牌11,230"]]},{"n":"QX60","t":[["3.5風尚款",268.0,3498,"汽油","燃8,640 / 牌28,220"],["2.0風尚款",268.0,1997,"汽油","燃6,180 / 牌11,230"],["2.0旗艦款",285.0,1997,"汽油","燃6,180 / 牌11,230"],["3.5旗艦款",285.0,3498,"汽油","燃8,640 / 牌28,220"]]}]},{"b":"Land Rover","a":"路華","s":[{"n":"Defender 110","t":[["D250 S",299.0,2997,"柴油","燃4,320 / 牌15,210"],["D250 X-Dynamic SE",315.0,2997,"柴油","燃4,320 / 牌15,210"],["D350 X-Dynamic HSE",365.0,2997,"柴油","燃4,320 / 牌15,210"],["P635 OCTA Black",858.0,4395,"汽油","燃11,220 / 牌46,170"]]},{"n":"Defender 90","t":[["D250 S",277.0,2997,"柴油","燃4,320 / 牌15,210"],["D250 X-Dynamic SE",305.0,2997,"柴油","燃4,320 / 牌15,210"]]},{"n":"Discovery","t":[["D250 Gemini",367.0,2997,"柴油","燃4,320 / 牌15,210"],["D250 Tempest",403.0,2997,"柴油","燃4,320 / 牌15,210"]]},{"n":"Discovery Sport","t":[["P250 Dynamic S",228.0,1997,"汽油","燃6,180 / 牌11,230"],["P250 Landmark",246.0,1997,"汽油","燃6,180 / 牌11,230"]]},{"n":"Range Rover","t":[["P400 SE SWB",615.0,2996,"汽油","燃7,200 / 牌15,210"],["P400 HSE 7-Seat LWB",675.0,2996,"汽油","燃7,200 / 牌15,210"],["P400 Autobiography",740.0,2996,"汽油","燃7,200 / 牌15,210"],["P615 SV SWB",915.0,4395,"汽油","燃11,220 / 牌46,170"],["P615 SV LWB",1030.0,4395,"汽油","燃11,220 / 牌46,170"]]},{"n":"Range Rover Evoque","t":[["P250 S",228.0,1997,"汽油","燃6,180 / 牌11,230"],["P250 Hoxton Edition",245.0,1997,"汽油","燃6,180 / 牌11,230"]]},{"n":"Range Rover Sport","t":[["D300 S",399.0,2997,"柴油","燃4,320 / 牌15,210"],["P400 S",419.0,2996,"汽油","燃7,200 / 牌15,210"],["P400 Dynamic SE",476.0,2996,"汽油","燃7,200 / 牌15,210"],["P635 SV Carbon",730.0,4395,"汽油","燃11,220 / 牌46,170"]]},{"n":"Range Rover Velar","t":[["P250 Belgravia Edition",329.0,1997,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Jeep","a":"吉普","s":[{"n":"Wrangler","t":[["Sahara",209.8,1995,"汽油","燃6,180 / 牌11,230","預售價209.8萬元"],["Rubicon",239.8,1995,"汽油","燃6,180 / 牌11,230","預售價239.8萬元"]]}]},{"b":"Alfa Romeo","a":"愛快羅密歐","s":[{"n":"Giulia","t":[["Sprint",218.9,1995,"汽油","燃6,180 / 牌11,230"],["Intensa",248.9,1995,"汽油","燃6,180 / 牌11,230"],["Quadrifoglio",448.9,2891,"汽油","燃7,200 / 牌15,210"]]},{"n":"Junior Elettrica","t":[["Elettrica 280 Veloce",189.8,0,"純電動",""]]},{"n":"Junior Ibrida","t":[["Ibrida",139.8,1199,"汽油","燃4,320 / 牌4,320"]]},{"n":"Stelvio","t":[["Sprint",228.9,1995,"汽油","燃6,180 / 牌11,230"],["Intensa",258.9,1995,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Aston Martin","a":"奧斯頓馬丁","s":[{"n":"DB12","t":[["DB12 S",1488.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"DBX","t":[["DBX S",1588.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"Vanquish","t":[["Vanquish",2358.0,5204,"汽油","燃12,180 / 牌46,170"]]},{"n":"Vanquish Volante","t":[["Vanquish Volante",2558.0,5204,"汽油","燃12,180 / 牌46,170"]]},{"n":"Vantage","t":[["Vantage S",1198.0,3982,"汽油","燃9,810 / 牌28,220"]]},{"n":"Vantage Roadster","t":[["Vantage S Roadster",1288.0,3982,"汽油","燃9,810 / 牌28,220"]]}]},{"b":"Bentley","a":"賓利","s":[{"n":"Bentayga","t":[["Bentayag V8",1280.0,3996,"汽油","燃9,810 / 牌28,220"],["Bentayga Speed",1588.0,3996,"汽油","燃9,810 / 牌28,220"]]},{"n":"Bentayga EWB","t":[["Bentayga EWB",1458.0,3996,"汽油","燃9,810 / 牌28,220"]]},{"n":"Continental GT","t":[["Continental GT",1460.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Continental GT Speed",1780.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Continental GT Mulliner",1930.0,3996,"汽油油電混合","燃9,810 / 牌28,220"]]},{"n":"Continental GTC","t":[["Continental GTC",1580.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Continental GTC Speed",1960.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Continental GTC Mulliner",2030.0,3996,"汽油油電混合","燃9,810 / 牌28,220"]]},{"n":"Flying Spur","t":[["Flying Spur",1380.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Flying Spur Speed",1780.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Flying Spur Mulliner",1880.0,3996,"汽油油電混合","燃9,810 / 牌28,220"]]}]},{"b":"Caterham","a":"","s":[{"n":"Caterham 7","t":[["Seven 170",260.0,658,"汽油","燃4,320 / 牌4,320","260~268萬起"],["Seven 340",342.0,1998,"汽油","燃6,180 / 牌11,230","342~348萬起"]]}]},{"b":"DFSK","a":"東風小康","s":[{"n":"A380 WINMAX","t":[["A380 WINMAX",65.8,1498,"汽油","燃4,800 / 牌2,700"]]},{"n":"大穩發","t":[["大穩發S2.5t",63.8,1493,"汽油","燃4,800 / 牌2,700"]]},{"n":"金穩發","t":[["金穩發 S2.5t",49.8,1493,"汽油","燃4,800 / 牌2,700"]]}]},{"b":"Ferrari","a":"法拉利","s":[{"n":"12Cilindri","t":[["12Cilindri",2403.8,6496,"汽油","燃13,950 / 牌69,690"]]},{"n":"12Cilindri Spider","t":[["12Cilindri Spider",2644.18,6496,"汽油","燃13,950 / 牌69,690"]]},{"n":"296 Speciale","t":[["296 Speciale",2385.0,2992,"汽油","燃7,200 / 牌15,210"]]},{"n":"849 Testarossa","t":[["849 Testarossa",2713.8,3990,"汽油","燃9,810 / 牌28,220"]]},{"n":"Amalfi","t":[["Amalfi",1390.0,3855,"汽油","燃9,810 / 牌28,220"]]},{"n":"Amalfi Spider","t":[["Amalfi Spider",1565.0,3855,"汽油","燃9,810 / 牌28,220"]]},{"n":"Luce","t":[["Luce",2608.0,0,"純電動",""]]},{"n":"Purosangue","t":[["Purosangue",2221.0,6496,"汽油","燃13,950 / 牌69,690"]]}]},{"b":"Ineos Grenadier","a":"英力士","s":[{"n":"Grenadier","t":[["Grenadier汽油車型",398.0,2998,"汽油","燃7,200 / 牌15,210"],["Grenadier柴油車型",398.0,2993,"柴油","燃4,320 / 牌15,210"]]},{"n":"Grenadier Quartermaster","t":[["Grenadier Quartermaster柴油車型",338.0,2993,"柴油","燃5,940 / 牌4,500"],["Grenadier Quartermaster汽油車型",338.0,2998,"汽油","燃9,900 / 牌4,500"]]}]},{"b":"Lamborghini","a":"藍寶堅尼","s":[{"n":"Revuelto","t":[["Revuelto",2799.0,6499,"汽油","燃13,950 / 牌69,690"]]},{"n":"Temerario","t":[["Temerario",1798.0,3995,"汽油","燃9,810 / 牌28,220"]]},{"n":"Urus","t":[["Urus SE",1338.0,3996,"汽油油電混合","燃9,810 / 牌28,220"],["Urus SE Performante",1688.0,3996,"汽油","燃9,810 / 牌28,220"]]}]},{"b":"Lotus","a":"蓮花","s":[{"n":"Emira","t":[["Emira Turbo SE",658.0,1991,"汽油","燃6,180 / 牌11,230"],["Emira V6 SE",708.0,3456,"汽油","燃8,640 / 牌28,220"]]}]},{"b":"Mahindra","a":"馬亨達","s":[{"n":"KUV100","t":[["KUV100",55.8,1198,"汽油","燃4,320 / 牌4,320"]]},{"n":"Pikup","t":[["單廂2WD",75.8,2179,"柴油","燃4,626 / 牌3,600"],["單廂4WD",89.8,2179,"柴油","燃4,626 / 牌3,600"],["雙廂2WD",95.8,2179,"柴油","燃4,626 / 牌3,600"],["雙廂4WD",105.8,2179,"柴油","燃4,626 / 牌3,600"]]}]},{"b":"Maserati","a":"瑪莎拉蒂","s":[{"n":"GranCabrio","t":[["GranCabrio",880.0,2992,"汽油","燃7,200 / 牌15,210"],["GranCabrio Trofeo",1128.0,2992,"汽油","燃7,200 / 牌15,210"]]},{"n":"GranCabrio Folgore","t":[["GranCabrio Folgore",969.0,0,"純電動",""]]},{"n":"GranTurismo","t":[["GranTurismo Modena",788.0,2992,"汽油","燃7,200 / 牌15,210"],["GranTurismo Trofeo",958.0,2992,"汽油","燃7,200 / 牌15,210"]]},{"n":"GranTurismo Folgore","t":[["GranTurismo Folgore",899.0,0,"純電動",""]]},{"n":"Grecale","t":[["Grecale",368.0,1995,"汽油","燃6,180 / 牌11,230"],["Grecale Modena",418.0,1995,"汽油","燃6,180 / 牌11,230"],["Grecale Trofeo",602.0,2992,"汽油","燃7,200 / 牌15,210"]]},{"n":"Grecale Folgore","t":[["Grecale Folgore",499.0,0,"純電動",""]]},{"n":"MC20","t":[["MC20",1338.0,2992,"汽油","燃7,200 / 牌15,210"]]},{"n":"MC20 Cielo","t":[["MC20 Cielo",1580.0,2992,"汽油","燃7,200 / 牌15,210"]]}]},{"b":"McLaren","a":"麥拉倫","s":[{"n":"750S Coupe","t":[["750S Coupe",1818.0,3994,"汽油","燃9,810 / 牌28,220"]]},{"n":"750S Spider","t":[["750S Spider",1998.0,3994,"汽油","燃9,810 / 牌28,220"]]},{"n":"Artura Coupe","t":[["Artura Coupe",1438.0,2993,"汽油","燃7,200 / 牌15,210"]]},{"n":"Artura Spider","t":[["Artura Spider",1580.0,2993,"汽油油電混合","燃7,200 / 牌15,210"]]},{"n":"GTS","t":[["GTS",1368.0,3994,"汽油","燃9,810 / 牌28,220"]]}]},{"b":"Mini","a":"","s":[{"n":"Countryman","t":[["Countryman C",177.0,1499,"汽油","燃4,800 / 牌7,120"],["Countryman S ALL4",199.0,1998,"汽油","燃6,180 / 牌11,230"],["John Cooper Works Countryman ALL4",246.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"Countryman Electric","t":[["Countryman E",179.0,0,"純電動",""],["Countryman SE ALL4",206.0,0,"純電動",""]]},{"n":"Mini Cabrio","t":[["Cooper S",210.0,1998,"汽油","燃6,180 / 牌11,230"],["John Cooper Works",235.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mini Cooper 3-Door","t":[["Cooper C",153.0,1499,"汽油","燃4,800 / 牌7,120"],["Cooper S",181.0,1998,"汽油","燃6,180 / 牌11,230"],["John Cooper Works",210.0,1998,"汽油","燃6,180 / 牌11,230"]]},{"n":"Mini Cooper 5-Door","t":[["Cooper C",158.0,1499,"汽油","燃4,800 / 牌7,120"],["Cooper S",186.0,1998,"汽油","燃6,180 / 牌11,230"]]}]},{"b":"Morgan","a":"","s":[{"n":"Plus Four","t":[["Plus Four自排",null,1998,"汽油","燃6,180 / 牌11,230","接單引進"]]},{"n":"Plus Six","t":[["Plus Six",618.0,2998,"汽油","燃7,200 / 牌15,210"],["Plus Six Touring",663.0,2998,"汽油","燃7,200 / 牌15,210"]]}]},{"b":"Pagani","a":"","s":[{"n":"Huayra","t":[["Huayra",null,5980,"汽油","燃13,080 / 牌69,690","接單引進"]]}]},{"b":"Rolls-Royce","a":"勞斯萊斯","s":[{"n":"Cullinan Series II","t":[["Cullinan Series II",2700.0,6749,"汽油","燃14,910 / 牌117,000"],["Black Badge Cullinan Series II",3033.4,6749,"汽油","燃14,910 / 牌117,000"]]},{"n":"Ghost Series II","t":[["Ghost Series II",2472.7,6749,"汽油","燃14,910 / 牌117,000"],["Ghost Extended Series II",2807.3,6749,"汽油","燃14,910 / 牌117,000"],["Black Badge Ghost Series II",2836.8,6749,"汽油","燃14,910 / 牌117,000"]]},{"n":"Phantom Series II","t":[["Phantom",null,6749,"汽油","燃14,910 / 牌117,000","125.8萬美元起"],["Phantom Extended",null,6749,"汽油","燃14,910 / 牌117,000","142.8萬美元起"]]},{"n":"Spectre","t":[["Spectre",2492.6,0,"純電動",""]]}]}];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const state={category:'新車'};
+
+function curBrand(){return DATA[+$('brand').value]}
+function curSeries(){return curBrand().s[+$('series').value]}
+function curTrim(){return curSeries().t[+$('trim').value]}
+
+function fillBrands(){
+$('brand').innerHTML=DATA.map((b,i)=>'<option value="'+i+'">'+b.b+(b.a?'（'+b.a+'）':'')+'</option>').join('');
+}
+function fillSeries(){
+$('series').innerHTML=curBrand().s.map((s,i)=>'<option value="'+i+'">'+s.n+'</option>').join('');
+fillTrims();
+}
+function trimLabel(t){
+const price=t[5]?t[5]:(t[1]!=null?t[1]+' 萬':'售價未公布');
+const cc=t[2]>0?fmt(t[2])+' c.c.':'純電';
+return t[0]+'｜'+price+'｜'+cc;
+}
+function fillTrims(){
+$('trim').innerHTML=curSeries().t.map((t,i)=>'<option value="'+i+'">'+trimLabel(t)+'</option>').join('');
+renderVinfo();
+}
+function priceText(t){
+return t[5]?t[5]:(t[1]!=null?'NT$ '+fmt(t[1]*10000)+'（'+t[1]+' 萬）':'售價未公布');
+}
+function ccText(t){return t[2]>0?fmt(t[2])+' c.c.':'純電動'}
+function renderVinfo(){
+const t=curTrim();
+let h='<span class="chip">車價 <b class="amber">'+priceText(t)+'</b></span>'
++'<span class="chip">排氣量 <b>'+ccText(t)+'</b></span>'
++'<span class="chip">燃料 <b>'+t[3]+'</b></span>';
+if(t[4]) h+='<span class="chip">年稅費 <b>'+t[4]+'</b></span>';
+$('vinfo').innerHTML=h;
+}
+
+/* search */
+const INDEX=[];
+DATA.forEach((b,bi)=>b.s.forEach((s,si)=>s.t.forEach((t,ti)=>{
+INDEX.push({bi,si,ti,key:(b.b+' '+b.a+' '+s.n+' '+t[0]).toLowerCase(),
+name:b.b+' '+s.n+' '+t[0], t});
+})));
+$('q').addEventListener('input',()=>{
+const q=$('q').value.trim().toLowerCase(), box=$('results');
+if(!q){box.className='results';box.innerHTML='';return}
+const hits=INDEX.filter(x=>q.split(/\s+/).every(w=>x.key.includes(w))).slice(0,40);
+box.innerHTML=hits.length?hits.map(x=>{
+const price=x.t[5]?x.t[5]:(x.t[1]!=null?x.t[1]+' 萬':'—');
+const cc=x.t[2]>0?fmt(x.t[2])+' c.c.':'純電';
+return '<button type="button" data-i="'+INDEX.indexOf(x)+'"><span class="rname">'+x.name+'</span><span class="rmeta">'+price+'<br>'+cc+'</span></button>';
+}).join(''):'<div class="empty">找不到符合的車款，換個關鍵字試試。</div>';
+box.className='results open';
+box.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+const x=INDEX[+btn.dataset.i];
+$('brand').value=x.bi; fillSeries(); $('series').value=x.si; fillTrims(); $('trim').value=x.ti; renderVinfo();
+box.className='results'; $('q').value=x.name;
+}));
+});
+document.addEventListener('click',e=>{
+if(!e.target.closest('.searchwrap')) $('results').className='results';
+});
+$('brand').addEventListener('change',fillSeries);
+$('series').addEventListener('change',fillTrims);
+$('trim').addEventListener('change',renderVinfo);
+
+/* segmented controls */
+function seg(id,key){
+$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+$(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+b.classList.add('on');
+state[key]=b.dataset.v;
+}));
+}
+seg('category','category');
+/* lease type + term: multi-select toggles, read back from the DOM in button order */
+function segMulti(id){
+$(id).querySelectorAll('button').forEach(b=>{
+b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
+b.addEventListener('click',()=>{
+b.classList.toggle('on');
+b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
+});
+});
+}
+segMulti('leaseType');
+segMulti('term');
+function selected(id){
+return [...$(id).querySelectorAll('button.on')].map(b=>b.dataset.v);
+}
+
+/* vendor: 統編 checksum (soft warning) + deep link to 經濟部商工登記公示資料 */
+function banChecksumOk(ban){
+const w=[1,2,1,2,1,2,4,1]; let sum=0;
+for(let i=0;i<8;i++){const p=+ban[i]*w[i]; sum+=Math.floor(p/10)+p%10;}
+return sum%5===0 || (ban[6]==='7' && (sum+1)%5===0);
+}
+$('banNo').addEventListener('input',()=>{
+const el=$('banNo');
+el.value=el.value.replace(/\D/g,'').slice(0,8);
+const ban=el.value;
+$('lookupBtn').href=ban.length===8
+?'https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+ban
+:'https://findbiz.nat.gov.tw/';
+$('banWarn').className='warn'+(ban.length===8&&!banChecksumOk(ban)?' show':'');
+});
+/* business card: preview + in-browser OCR (Tesseract.js, lazy-loaded).
+   The image never leaves this browser. OCR only fills empty fields. */
+let cardUrl=null, cardUploaded=false;
+function ocrSay(msg,isErr){
+const el=$('ocrStatus');
+el.textContent=msg;
+el.className='ocrstatus show'+(isErr?' err':'');
+}
+function fillIfEmpty(id,val){
+if(!val)return false;
+const el=$(id);
+if(el.value.trim())return false;
+el.value=val;
+el.dispatchEvent(new Event('input',{bubbles:true}));
+return true;
+}
+function parseCardText(raw){
+const text=raw.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const flat=text.replace(/[ \t]+/g,'');
+const out={};
+/* 統編: labelled first, else any standalone 8 digits passing checksum */
+let m=flat.match(/統[一編]編?號?[:：]?(\d{8})/);
+if(m)out.ban=m[1];
+else{
+const re=/(?:^|\D)(\d{8})(?!\d)/g; let c;
+while((c=re.exec(flat))){if(banChecksumOk(c[1])){out.ban=c[1];break;}}
+}
+/* Email */
+m=text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+if(m)out.email=m[0];
+/* 電話: mobile first, then landline with optional extension */
+const phones=[];
+const mob=text.match(/09\d{2}[- ]?\d{3}[- ]?\d{3}/);
+if(mob)phones.push(mob[0].replace(/ /g,'-'));
+const land=text.match(/0\d{1,2}[- ]\d{3,4}[- ]\d{4}(?:\s*(?:分機|ext\.?|#)\s*\d+)?/i);
+if(land&&(!mob||land[0].replace(/\D/g,'')!==mob[0].replace(/\D/g,'')))phones.push(land[0].replace(/(\d) (\d)/g,'$1-$2'));
+if(phones.length)out.phone=phones.join(' / ');
+/* 公司名稱: longest line chunk ending in a company suffix */
+const compRe=/[一-鿿A-Za-z0-9&・·]{2,28}?(?:股份有限公司|有限公司|企業社|實業社|商行|工作室)/g;
+let best='';
+for(const line of flat.split(/\n+/)){
+let c; compRe.lastIndex=0;
+while((c=compRe.exec(line))){if(c[0].length>best.length)best=c[0];}
+}
+if(best)out.company=best;
+/* 聯絡人: 2-4 CJK chars right before a job title */
+m=flat.match(/([一-鿿]{2,4})(?:總經理|副總經理|董事長|總監|協理|經理|副理|主任|課長|組長|廠長|店長|業務專員|業務|專員|工程師|負責人|顧問|特助|秘書)/);
+if(m&&!/公司|有限|股份|企業|實業/.test(m[1]))out.contact=m[1];
+return out;
+}
+let tessLoading=null;
+function loadTesseract(){
+if(window.Tesseract)return Promise.resolve();
+if(tessLoading)return tessLoading;
+tessLoading=new Promise((resolve,reject)=>{
+const s=document.createElement('script');
+s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+s.onload=resolve; s.onerror=()=>reject(new Error('load failed'));
+document.head.appendChild(s);
+});
+return tessLoading;
+}
+async function ocrCard(file){
+ocrSay('名片辨識中，第一次需要下載辨識元件，請稍候…');
+try{
+await loadTesseract();
+const worker=await Tesseract.createWorker('chi_tra+eng',1,{
+logger:msg=>{
+if(msg.status==='recognizing text')
+ocrSay('名片辨識中… '+Math.round(msg.progress*100)+'%');
+}
+});
+const {data}=await worker.recognize(file);
+await worker.terminate();
+const got=parseCardText(data.text||'');
+const filled=[];
+if(fillIfEmpty('banNo',got.ban))filled.push('統一編號');
+if(fillIfEmpty('vendorName',got.company))filled.push('廠商名稱');
+if(fillIfEmpty('contactName',got.contact))filled.push('聯絡人');
+if(fillIfEmpty('contactPhone',got.phone))filled.push('電話');
+if(fillIfEmpty('contactEmail',got.email))filled.push('Email');
+if(filled.length)ocrSay('已自動填入：'+filled.join('、')+'。請對照名片核對，有誤直接修改即可。');
+else ocrSay('辨識不到可用的文字，請照名片手動填寫上面的欄位。',true);
+}catch(e){
+ocrSay('自動辨識失敗（可能是網路問題），請照名片手動填寫上面的欄位。',true);
+}
+}
+$('cardPhoto').addEventListener('change',()=>{
+const f=$('cardPhoto').files[0]; if(!f)return;
+if(cardUrl)URL.revokeObjectURL(cardUrl);
+cardUrl=URL.createObjectURL(f);
+cardUploaded=true;
+$('cardPreview').src=cardUrl;
+$('cardPreview').className='show';
+$('cardRemove').className='rm show';
+ocrCard(f);
+});
+$('cardRemove').addEventListener('click',()=>{
+if(cardUrl)URL.revokeObjectURL(cardUrl);
+cardUrl=null; cardUploaded=false; $('cardPhoto').value='';
+$('cardPreview').removeAttribute('src');
+$('cardPreview').className='';
+$('cardRemove').className='rm';
+$('ocrStatus').className='ocrstatus';
+});
+
+/* summary: only echoes what was filled in, no calculation */
+function amountText(id){
+const v=$(id).value.trim();
+return v===''?'未填':'NT$ '+fmt(+v);
+}
+function pctText(id){
+const v=$(id).value.trim();
+return v===''?'未填':v+'%';
+}
+$('goBtn').addEventListener('click',()=>{
+const b=curBrand(), s=curSeries(), t=curTrim();
+const priceLabel=state.category==='新車'?'車價':'車價（U-CAR 新車參考價）';
+const types=selected('leaseType'), terms=selected('term');
+const combos=[];
+types.forEach(ty=>terms.forEach(tm=>combos.push(ty+' '+tm+' 期')));
+const lines=[
+'【報價條件】',
+'廠商名稱：'+($('vendorName').value.trim()||'未填'),
+'統一編號：'+($('banNo').value.trim()||'未填'),
+...($('contactName').value.trim()?['聯絡人：'+$('contactName').value.trim()]:[]),
+...($('contactPhone').value.trim()?['電話：'+$('contactPhone').value.trim()]:[]),
+...($('contactEmail').value.trim()?['Email：'+$('contactEmail').value.trim()]:[]),
+...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
+'案件分類：'+state.category,
+'車廠牌：'+b.b+(b.a?'（'+b.a+'）':''),
+'車型：'+s.n+' '+t[0],
+priceLabel+'：'+priceText(t),
+'排氣量：'+ccText(t),
+'租賃類型：'+(types.length?types.join('、'):'未選'),
+'期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
+...(combos.length>1?['需報價組合（共 '+combos.length+' 種）：'+combos.join('、')]:[]),
+'配件成本：'+amountText('accCost'),
+'整備費：'+amountText('prepCost'),
+'傭金：'+amountText('commCost'),
+'保證金：'+pctText('depPct'),
+'IRR：'+pctText('irr'),
+];
+$('summaryText').textContent=lines.join('\n');
+$('summaryCard').className='card show';
+$('summaryCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('copyBtn').addEventListener('click',async()=>{
+const txt=$('summaryText').textContent, btn=$('copyBtn');
+try{await navigator.clipboard.writeText(txt);}
+catch(e){
+const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+ta.select();document.execCommand('copy');ta.remove();
+}
+btn.textContent='✓ 已複製，貼到 LINE / 訊息即可';
+setTimeout(()=>btn.textContent='複製條件清單',2600);
+});
+
+/* init: default Toyota RAV4 旗艦 */
+fillBrands();
+(function(){
+const bi=DATA.findIndex(b=>b.b==='Toyota');
+$('brand').value=bi; fillSeries();
+const si=DATA[bi].s.findIndex(s=>s.n==='RAV4');
+if(si>=0){$('series').value=si;fillTrims();
+const ti=DATA[bi].s[si].t.findIndex(t=>t[0]==='旗艦');
+if(ti>=0){$('trim').value=ti;renderVinfo();}
+}
+})();
+</script>
+</body>
+</html>
