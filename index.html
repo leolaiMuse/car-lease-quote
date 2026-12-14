@@ -220,9 +220,19 @@ body{background:#fff;color:#111}
 </div>
 </div>
 <div class="field" id="mileageWrap" style="display:none">
-<label>限駛里程（公里／年）</label>
+<label>純租限駛里程（公里／年）</label>
 <select id="mileage">
 <option value="">請選擇</option>
+<option value="20,000">20,000 公里／年</option>
+<option value="30,000">30,000 公里／年</option>
+<option value="40,000">40,000 公里／年</option>
+<option value="50,000">50,000 公里／年</option>
+</select>
+</div>
+<div class="field" id="mileageBuyWrap" style="display:none">
+<label>租購限駛里程（公里／年，少數案件才填）</label>
+<select id="mileageBuy">
+<option value="">不含限駛里程</option>
 <option value="20,000">20,000 公里／年</option>
 <option value="30,000">30,000 公里／年</option>
 <option value="40,000">40,000 公里／年</option>
@@ -431,6 +441,7 @@ segMulti('term');
 /* pure lease: mileage limit shows only when 純租 selected */
 function syncMileage(){
 $('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
+$('mileageBuyWrap').style.display=selected('leaseType').includes('租購')?'block':'none';
 }
 document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
 syncMileage();
@@ -634,7 +645,8 @@ priceLabel+'：'+(t?priceText(t):'未填'),
 ...($('discPct').value.trim()?['折扣：折 '+$('discPct').value.trim()+'%']:[]),
 '車商賣價：'+($('dealerPrice').value.trim()?$('dealerPrice').value.trim()+' 萬（NT$ '+fmt(Math.round(parseFloat($('dealerPrice').value)*10000))+'）':'未填'),
 '租賃類型：'+(types.length?types.join('、'):'未選'),
-...(types.includes('純租')?['限駛里程：'+($('mileage').value?$('mileage').value+' 公里／年':'未選')]:[]),
+...(types.includes('純租')?['純租限駛里程：'+($('mileage').value?$('mileage').value+' 公里／年':'未選')]:[]),
+...(types.includes('租購')&&$('mileageBuy').value?['租購限駛里程：'+$('mileageBuy').value+' 公里／年']:[]),
 '期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
 ...comboLines,
 '配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填'),
