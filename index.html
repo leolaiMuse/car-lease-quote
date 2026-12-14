@@ -158,8 +158,8 @@ body{background:#fff;color:#111}
 
 <section class="card">
 <h2><span class="step">2</span>案件分類</h2>
-<p class="hint">這一件是新車、中古車、優化還是續租？</p>
-<div class="seg cat" id="category">
+<p class="hint">新車、中古車、優化、續租可以複選（再點一次取消），例如新車和中古車都報。</p>
+<div class="seg cat multi" id="category">
 <button type="button" data-v="新車" class="on">新車</button>
 <button type="button" data-v="中古車">中古車</button>
 <button type="button" data-v="優化">優化</button>
@@ -323,7 +323,6 @@ b.classList.add('on');
 state[key]=b.dataset.v;
 }));
 }
-seg('category','category');
 /* lease type + term: multi-select toggles, read back from the DOM in button order */
 function segMulti(id){
 $(id).querySelectorAll('button').forEach(b=>{
@@ -334,6 +333,7 @@ b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
 });
 });
 }
+segMulti('category');
 segMulti('leaseType');
 segMulti('term');
 function selected(id){
@@ -469,17 +469,18 @@ return v===''?'未填':v+'%';
 }
 $('goBtn').addEventListener('click',()=>{
 const b=curBrand(), s=curSeries(), t=curTrim();
-const priceLabel=state.category==='新車'?'車價':'車價（U-CAR 新車參考價）';
+const cats=selected('category');
+const priceLabel=(cats.length===1&&cats[0]==='新車')?'車價':'車價（U-CAR 新車參考價）';
 const types=selected('leaseType'), terms=selected('term');
 const combos=[];
-types.forEach(ty=>terms.forEach(tm=>combos.push(ty+' '+tm+' 期')));
+cats.forEach(c=>types.forEach(ty=>terms.forEach(tm=>combos.push(c+'・'+ty+' '+tm+' 期'))));
 const lines=[
 '【報價條件】',
 '廠商名稱：'+($('vendorName').value.trim()||'未填'),
 '統一編號：'+($('banNo').value.trim()||'未填'),
 ...($('banNo').value.trim().length===8?['商工登記資料：https://findbiz.nat.gov.tw/fts/query/QueryCmpyDetail/queryCmpyDetail.do?banNo='+$('banNo').value.trim()]:[]),
 ...(cardUploaded?['名片照片：已上傳辨識（清單不含圖片，如需名片請另外傳照片）']:[]),
-'案件分類：'+state.category,
+'案件分類：'+(cats.length?cats.join('、'):'未選'),
 '車廠牌：'+b.b+(b.a?'（'+b.a+'）':''),
 '車型：'+s.n+' '+t[0],
 priceLabel+'：'+priceText(t),
