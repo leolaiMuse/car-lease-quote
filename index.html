@@ -706,7 +706,7 @@ syncClearX();
 $('clearAllBtn').addEventListener('click',()=>{
 document.querySelectorAll('input,select,textarea').forEach(el=>{el.value='';});
 fillBrands(); fillSeries();
-const defaults={category:['新車'],leaseType:['純租'],term:['36'],usedInvoice:[]};
+const defaults={category:[],leaseType:[],term:[],usedInvoice:[]};
 Object.keys(defaults).forEach(id=>{
 document.querySelectorAll('#'+id+' button').forEach(b=>{
 const on=defaults[id].includes(b.dataset.v);
