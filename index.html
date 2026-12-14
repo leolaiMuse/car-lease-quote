@@ -213,6 +213,15 @@ body{background:#fff;color:#111}
 <button type="button" data-v="純租" class="on" aria-pressed="true">純租<small>期滿還車</small></button>
 </div>
 </div>
+<div class="field" id="mileageWrap" style="display:none">
+<label>限駛里程（公里／年）</label>
+<div class="seg terms" id="mileage">
+<button type="button" data-v="20,000">20,000</button>
+<button type="button" data-v="30,000">30,000</button>
+<button type="button" data-v="40,000">40,000</button>
+<button type="button" data-v="50,000">50,000</button>
+</div>
+</div>
 <div class="field" style="margin-bottom:0">
 <label>期數（可複選）</label>
 <div class="seg terms multi" id="term">
@@ -419,6 +428,15 @@ segMulti('category');
 segMulti('leaseType');
 segMulti('term');
 
+/* pure lease: mileage limit shows only when 純租 selected */
+function syncMileage(){
+$('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
+}
+document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
+seg('mileage','mileage');
+syncMileage();
+
+
 /* used car: invoice sub-option shows only when 中古車 selected */
 function syncUsedInvoice(){
 const on=selected('category').includes('中古車');
@@ -599,6 +617,7 @@ priceLabel+'：'+priceText(t),
 ...($('discPct').value.trim()?['折扣：折 '+$('discPct').value.trim()+'%']:[]),
 '車商賣價：'+($('dealerPrice').value.trim()?$('dealerPrice').value.trim()+' 萬（NT$ '+fmt(Math.round(parseFloat($('dealerPrice').value)*10000))+'）':'未填'),
 '租賃類型：'+(types.length?types.join('、'):'未選'),
+...(types.includes('純租')?['限駛里程：'+(selected('mileage')[0]?selected('mileage')[0]+' 公里／年':'未選')]:[]),
 '期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
 ...(combos.length>1?['需報價組合（共 '+combos.length+' 種）：'+combos.join('、')]:[]),
 '配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填'),
