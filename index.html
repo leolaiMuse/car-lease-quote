@@ -397,6 +397,36 @@ document.addEventListener('click',e=>{
 if(!e.target.closest('.searchwrap')) $('priceResults').className='results';
 });
 
+
+/* segmented controls */
+function seg(id,key){
+$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+$(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+b.classList.add('on');
+state[key]=b.dataset.v;
+}));
+}
+function segMulti(id){
+$(id).querySelectorAll('button').forEach(b=>{
+b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
+b.addEventListener('click',()=>{
+b.classList.toggle('on');
+b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
+});
+});
+}
+segMulti('category');
+segMulti('leaseType');
+segMulti('term');
+
+/* pure lease: mileage limit shows only when 純租 selected */
+function syncMileage(){
+$('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
+}
+document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
+seg('mileage','mileage');
+syncMileage();
+
 /* used car: invoice sub-option shows only when 中古車 selected */
 function syncUsedInvoice(){
 const on=selected('category').includes('中古車');
