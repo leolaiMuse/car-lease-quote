@@ -264,6 +264,7 @@ body{background:#fff;color:#111}
 <section class="card">
 <h2><span class="step">5</span>成本與利率</h2>
 <p class="hint">車商價格：折扣折萬或折 % 填一個，車商賣價直接填。配件、配件多抓、車體配件、整備費、佣金分開填，沒有的填 0。</p>
+<label id="splitCostLabel" style="display:none;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;cursor:pointer"><input id="splitCost" type="checkbox" style="width:22px;height:22px;accent-color:var(--accent)">租購與純租的配件／IRR 不同，分開填</label>
 <div class="grid3">
 <div class="field">
 <label for="discWan">折扣金額（折萬）</label>
@@ -278,7 +279,7 @@ body{background:#fff;color:#111}
 <div class="unit"><input id="dealerPrice" type="number" inputmode="decimal" step="0.1"><span>萬</span></div>
 </div>
 </div>
-<div class="grid2">
+<div class="grid2" id="commonAcc">
 <div class="field">
 <label for="accWan">配件</label>
 <div class="unit"><input id="accWan" type="number" inputmode="decimal" step="0.1"><span>萬</span></div>
@@ -286,6 +287,20 @@ body{background:#fff;color:#111}
 <div class="field">
 <label for="accExtraWan">配件多抓</label>
 <div class="unit"><input id="accExtraWan" type="number" inputmode="decimal" step="0.1"><span>萬</span></div>
+</div>
+</div>
+<div id="splitCostWrap" style="display:none">
+<p class="hint" style="margin:0 0 8px"><b>租購成本</b></p>
+<div class="grid3">
+<div class="field"><label for="accBuy">租購配件</label><div class="unit"><input id="accBuy" type="number" inputmode="decimal" step="0.1"><span>萬</span></div></div>
+<div class="field"><label for="accExtraBuy">租購配件多抓</label><div class="unit"><input id="accExtraBuy" type="number" inputmode="decimal" step="0.1"><span>萬</span></div></div>
+<div class="field"><label for="irrBuy">租購 IRR</label><div class="unit"><input id="irrBuy" type="number" inputmode="decimal" step="0.01"><span>%</span></div></div>
+</div>
+<p class="hint" style="margin:0 0 8px"><b>純租成本</b></p>
+<div class="grid3">
+<div class="field"><label for="accRent">純租配件</label><div class="unit"><input id="accRent" type="number" inputmode="decimal" step="0.1"><span>萬</span></div></div>
+<div class="field"><label for="accExtraRent">純租配件多抓</label><div class="unit"><input id="accExtraRent" type="number" inputmode="decimal" step="0.1"><span>萬</span></div></div>
+<div class="field"><label for="irrRent">純租 IRR</label><div class="unit"><input id="irrRent" type="number" inputmode="decimal" step="0.01"><span>%</span></div></div>
 </div>
 </div>
 <div class="grid3">
@@ -307,7 +322,7 @@ body{background:#fff;color:#111}
 <label for="depPct">指定保證金（% 數）</label>
 <div class="unit"><input id="depPct" type="number" inputmode="decimal" step="0.5"><span>%</span></div>
 </div>
-<div class="field">
+<div class="field" id="commonIrr">
 <label for="irr">IRR（利率 %）</label>
 <div class="unit"><input id="irr" type="number" inputmode="decimal" step="0.01"><span>%</span></div>
 </div>
@@ -448,10 +463,25 @@ segMulti('leaseType');
 segMulti('term');
 
 /* pure lease: mileage limit shows only when 純租 selected */
+function splitActive(){
+const t=selected('leaseType');
+return t.includes('租購')&&t.includes('純租')&&$('splitCost').checked;
+}
+function syncSplit(){
+const t=selected('leaseType');
+const both=t.includes('租購')&&t.includes('純租');
+$('splitCostLabel').style.display=both?'flex':'none';
+const on=splitActive();
+$('splitCostWrap').style.display=on?'block':'none';
+$('commonAcc').style.display=on?'none':'';
+$('commonIrr').style.display=on?'none':'';
+}
 function syncMileage(){
 $('mileageWrap').style.display=selected('leaseType').includes('純租')?'block':'none';
 $('mileageBuyWrap').style.display=selected('leaseType').includes('租購')?'block':'none';
+syncSplit();
 }
+$('splitCost').addEventListener('change',syncSplit);
 document.querySelectorAll('#leaseType button').forEach(b=>b.addEventListener('click',syncMileage));
 syncMileage();
 
@@ -670,9 +700,12 @@ const lines=[
 '租賃類型：'+(types.length?types.join('、'):'未選')+'　期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
 ...(mileParts.length?[mileParts.join('　')]:[]),
 ...comboLines,
-'配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填')+'　配件多抓：'+($('accExtraWan').value.trim()?$('accExtraWan').value.trim()+' 萬':'未填'),
+...(splitActive()?[
+'租購成本：配件 '+($('accBuy').value.trim()?$('accBuy').value.trim()+' 萬':'未填')+'　配件多抓 '+($('accExtraBuy').value.trim()?$('accExtraBuy').value.trim()+' 萬':'未填')+'　IRR '+pctText('irrBuy'),
+'純租成本：配件 '+($('accRent').value.trim()?$('accRent').value.trim()+' 萬':'未填')+'　配件多抓 '+($('accExtraRent').value.trim()?$('accExtraRent').value.trim()+' 萬':'未填')+'　IRR '+pctText('irrRent'),
+]:['配件：'+($('accWan').value.trim()?$('accWan').value.trim()+' 萬':'未填')+'　配件多抓：'+($('accExtraWan').value.trim()?$('accExtraWan').value.trim()+' 萬':'未填')]),
 '車體配件：'+amountText('bodyAccCost')+'　整備費：'+amountText('prepCost')+'　佣金：'+amountText('commCost'),
-'保證金：'+pctText('depPct')+'　IRR：'+pctText('irr'),
+splitActive()?'保證金：'+pctText('depPct'):'保證金：'+pctText('depPct')+'　IRR：'+pctText('irr'),
 ...($('quoteNote').value.trim()?['報價單備註：'+$('quoteNote').value.trim()]:[]),
 ];
 $('summaryText').textContent=lines.join('\n');
@@ -706,7 +739,7 @@ syncClearX();
 
 /* clear all */
 $('clearAllBtn').addEventListener('click',()=>{
-document.querySelectorAll('input,select,textarea').forEach(el=>{el.value='';});
+document.querySelectorAll('input,select,textarea').forEach(el=>{el.value='';el.checked=false;});
 fillBrands(); fillSeries();
 const defaults={category:[],leaseType:[],term:[],usedInvoice:[]};
 Object.keys(defaults).forEach(id=>{
