@@ -113,6 +113,8 @@ border-radius:10px;padding:8px 14px;color:var(--muted);font-size:14px;font-weigh
 .ocrstatus{display:none;margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--teal)}
 .ocrstatus.show{display:block}
 .ocrstatus.err{color:#fbbf24}
+.accrow{display:grid;grid-template-columns:1fr 150px 40px;gap:8px;margin-bottom:8px}
+.accrow .rmacc{background:none;border:1px solid var(--line);border-radius:10px;color:var(--faint);font:inherit;cursor:pointer}
 .privacy{margin:8px 0 0;font-size:12px;color:var(--faint);line-height:1.7}
 footer{max-width:780px;margin:0 auto;padding:0 18px 34px;color:var(--faint);font-size:12px;line-height:1.8}
 @media print{
@@ -175,6 +177,15 @@ body{background:#fff;color:#111}
 <input id="q" type="search" placeholder="輸入廠牌、車系或車型關鍵字…" autocomplete="off">
 <div class="results" id="results" role="listbox"></div>
 </div>
+<div class="searchwrap">
+<label for="priceQ">依售價找車（老闆只說售價多少萬時用這個）</label>
+<div class="unit"><input id="priceQ" type="number" inputmode="decimal" step="1" placeholder="例：120（找售價接近 120 萬的車款）"><span>萬</span></div>
+<div class="results" id="priceResults" role="listbox"></div>
+</div>
+<div class="field">
+<label for="carClass">車輛階級／需求備註（選填）</label>
+<input id="carClass" type="text" placeholder="例：中型休旅、售價約 120 萬階級" autocomplete="off">
+</div>
 <div class="grid3">
 <div class="field"><label for="brand">車廠牌</label><select id="brand"></select></div>
 <div class="field"><label for="series">車系</label><select id="series"></select></div>
@@ -208,18 +219,37 @@ body{background:#fff;color:#111}
 
 <section class="card">
 <h2><span class="step">5</span>成本與利率</h2>
-<p class="hint">配件成本、整備費、傭金三樣請分開填；沒有的填 0。</p>
+<p class="hint">車商價格：折扣折萬或折 % 填一個就好，車商賣價會自動帶出；也可以直接填車商賣價。配件可以多項，車體配件、整備費、佣金分開填，沒有的填 0。</p>
 <div class="grid3">
 <div class="field">
-<label for="accCost">配件成本（元）</label>
-<div class="unit"><input id="accCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
+<label for="discWan">折扣金額（折萬）</label>
+<div class="unit"><input id="discWan" type="number" inputmode="decimal" step="0.1" placeholder="例：8"><span>萬</span></div>
+</div>
+<div class="field">
+<label for="discPct">折扣（折 % 數）</label>
+<div class="unit"><input id="discPct" type="number" inputmode="decimal" step="0.1" placeholder="例：5"><span>%</span></div>
+</div>
+<div class="field">
+<label for="dealerPrice">車商賣給我們價格</label>
+<div class="unit"><input id="dealerPrice" type="number" inputmode="decimal" step="0.1" placeholder="自動帶出或直接填"><span>萬</span></div>
+</div>
+</div>
+<div class="field">
+<label>配件（可多項）</label>
+<div id="accRows"></div>
+<button type="button" class="lookupbtn" id="addAcc" style="margin-top:8px">＋ 新增配件</button>
+</div>
+<div class="grid3">
+<div class="field">
+<label for="bodyAccCost">車體配件（元）</label>
+<div class="unit"><input id="bodyAccCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
 </div>
 <div class="field">
 <label for="prepCost">整備費（元）</label>
 <div class="unit"><input id="prepCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
 </div>
 <div class="field">
-<label for="commCost">傭金（元）</label>
+<label for="commCost">佣金（元）</label>
 <div class="unit"><input id="commCost" type="number" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>
 </div>
 </div>
@@ -314,6 +344,57 @@ if(!e.target.closest('.searchwrap')) $('results').className='results';
 $('brand').addEventListener('change',fillSeries);
 $('series').addEventListener('change',fillTrims);
 $('trim').addEventListener('change',renderVinfo);
+
+
+/* search by price (萬): nearest trims first */
+function selectTrim(x){
+$('brand').value=x.bi; fillSeries(); $('series').value=x.si; fillTrims(); $('trim').value=x.ti; renderVinfo(); syncDealerPrice();
+}
+$('priceQ').addEventListener('input',()=>{
+const v=parseFloat($('priceQ').value), box=$('priceResults');
+if(!v||v<=0){box.className='results';box.innerHTML='';return}
+const hits=INDEX.filter(x=>x.t[1]!=null).sort((a,b)=>Math.abs(a.t[1]-v)-Math.abs(b.t[1]-v)).slice(0,30);
+box.innerHTML=hits.map(x=>{
+const cc=x.t[2]>0?fmt(x.t[2])+' c.c.':'純電';
+const diff=x.t[1]-v;
+return '<button type="button" data-i="'+INDEX.indexOf(x)+'"><span class="rname">'+x.name+'</span><span class="rmeta">'+x.t[1]+' 萬（'+(diff>0?'+':'')+diff.toFixed(1)+'）<br>'+cc+'</span></button>';
+}).join('');
+box.className='results open';
+box.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
+const x=INDEX[+btn.dataset.i]; selectTrim(x);
+box.className='results'; $('q').value=x.name;
+}));
+});
+document.addEventListener('click',e=>{
+if(!e.target.closest('.searchwrap')) $('priceResults').className='results';
+});
+
+/* dealer price: discount in 萬 or %, auto-fill dealer price (萬), manual edit allowed */
+function syncDealerPrice(){
+const t=curTrim(); if(!t||t[1]==null)return;
+const dw=parseFloat($('discWan').value), dp=parseFloat($('discPct').value);
+if(!isNaN(dw)) $('dealerPrice').value=Math.round((t[1]-dw)*10)/10;
+else if(!isNaN(dp)) $('dealerPrice').value=Math.round(t[1]*(1-dp/100)*10)/10;
+}
+$('discWan').addEventListener('input',()=>{if($('discWan').value)$('discPct').value='';syncDealerPrice();});
+$('discPct').addEventListener('input',()=>{if($('discPct').value)$('discWan').value='';syncDealerPrice();});
+$('trim').addEventListener('change',syncDealerPrice);
+$('series').addEventListener('change',()=>setTimeout(syncDealerPrice,0));
+$('brand').addEventListener('change',()=>setTimeout(syncDealerPrice,0));
+
+/* accessories: multiple rows */
+function addAccRow(name,amt){
+const row=document.createElement('div'); row.className='accrow';
+row.innerHTML='<input type="text" class="accName" placeholder="配件名稱（例：隔熱紙）" autocomplete="off">'
++'<div class="unit"><input type="number" class="accAmt" inputmode="numeric" step="100" placeholder="0"><span>元</span></div>'
++'<button type="button" class="rmacc" aria-label="刪除這一項">✕</button>';
+if(name)row.querySelector('.accName').value=name;
+if(amt)row.querySelector('.accAmt').value=amt;
+row.querySelector('.rmacc').addEventListener('click',()=>row.remove());
+$('accRows').appendChild(row);
+}
+$('addAcc').addEventListener('click',()=>addAccRow());
+addAccRow();
 
 /* segmented controls */
 function seg(id,key){
@@ -485,12 +566,17 @@ const lines=[
 '車型：'+s.n+' '+t[0],
 priceLabel+'：'+priceText(t),
 '排氣量：'+ccText(t),
+...($('carClass').value.trim()?['車輛階級／需求：'+$('carClass').value.trim()]:[]),
+...($('discWan').value.trim()?['折扣：折 '+$('discWan').value.trim()+' 萬']:[]),
+...($('discPct').value.trim()?['折扣：折 '+$('discPct').value.trim()+'%']:[]),
+'車商賣價：'+($('dealerPrice').value.trim()?$('dealerPrice').value.trim()+' 萬（NT$ '+fmt(Math.round(parseFloat($('dealerPrice').value)*10000))+'）':'未填'),
 '租賃類型：'+(types.length?types.join('、'):'未選'),
 '期數：'+(terms.length?terms.map(tm=>tm+' 期').join('、'):'未選'),
 ...(combos.length>1?['需報價組合（共 '+combos.length+' 種）：'+combos.join('、')]:[]),
-'配件成本：'+amountText('accCost'),
+...(()=>{const rows=[...document.querySelectorAll('.accrow')].map(r=>({n:r.querySelector('.accName').value.trim(),a:r.querySelector('.accAmt').value.trim()})).filter(r=>r.n||r.a);return rows.length?rows.map(r=>'配件：'+(r.n||'未命名')+' '+(r.a?'NT$ '+fmt(+r.a):'金額未填')):['配件：未填'];})(),
+'車體配件：'+amountText('bodyAccCost'),
 '整備費：'+amountText('prepCost'),
-'傭金：'+amountText('commCost'),
+'佣金：'+amountText('commCost'),
 '保證金：'+pctText('depPct'),
 'IRR：'+pctText('irr'),
 ];
