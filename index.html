@@ -90,7 +90,12 @@ margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:11p
 padding:16px;font:inherit;font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word;
 }
 .banrow{display:flex;gap:8px;flex-wrap:wrap}
-.banrow input{flex:1 1 150px;min-width:0;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em}
+.clearwrap{position:relative;flex:1 1 150px;min-width:0}
+.clearwrap input{width:100%;padding-right:40px}
+.clearx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:var(--panel);color:var(--muted);font:inherit;font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center}
+.clearx.show{display:flex}
+.clearall{margin-top:12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:900;padding:10px 18px;cursor:pointer}
+.banrow input{min-width:0;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em}
 .lookupbtn{
 flex:none;min-height:46px;border-radius:10px;border:1px solid var(--amber);
 background:transparent;color:var(--amber);font:inherit;font-size:15px;font-weight:900;
@@ -129,6 +134,7 @@ body{background:#fff;color:#111}
 <header>
 <h1>車輛租賃<span class="accent">報價條件</span></h1>
 <p class="sub">請填寫以下報價條件，填完按「完成，顯示條件清單」，再複製清單傳回即可。</p>
+<button type="button" class="clearall" id="clearAllBtn">全部清除</button>
 </header>
 
 <main>
@@ -137,12 +143,12 @@ body{background:#fff;color:#111}
 <p class="hint">填廠商公司名或統一編號都可以。輸入統編後按「查詢」，會自動帶入廠商名稱。</p>
 <div class="field">
 <label for="vendorName">廠商名稱（公司全名）</label>
-<input id="vendorName" type="text" placeholder="例：○○股份有限公司" autocomplete="off">
+<div class="clearwrap"><input id="vendorName" type="text" placeholder="例：○○股份有限公司" autocomplete="off"><button type="button" class="clearx" data-clear="vendorName" aria-label="清除廠商名稱">✕</button></div>
 </div>
 <div class="field">
 <label for="banNo">統一編號（8 碼）</label>
 <div class="banrow">
-<input id="banNo" type="text" inputmode="numeric" maxlength="8" placeholder="例：16151427" autocomplete="off">
+<div class="clearwrap"><input id="banNo" type="text" inputmode="numeric" maxlength="8" placeholder="例：16151427" autocomplete="off"><button type="button" class="clearx" data-clear="banNo" aria-label="清除統一編號">✕</button></div>
 <button type="button" class="lookupbtn" id="banQueryBtn">查詢</button>
 <a class="lookupbtn" id="lookupBtn" href="https://findbiz.nat.gov.tw/" target="_blank" rel="noopener">商工登記 ↗</a>
 </div>
@@ -671,6 +677,41 @@ ta.select();document.execCommand('copy');ta.remove();
 }
 btn.textContent='✓ 已複製，貼到 LINE / 訊息即可';
 setTimeout(()=>btn.textContent='複製條件清單',2600);
+});
+
+
+/* clear X inside vendor name / tax id */
+function syncClearX(){
+document.querySelectorAll('.clearx').forEach(b=>{
+b.classList.toggle('show',!!$(b.dataset.clear).value);
+});
+}
+['vendorName','banNo'].forEach(id=>$(id).addEventListener('input',syncClearX));
+document.querySelectorAll('.clearx').forEach(b=>b.addEventListener('click',()=>{
+const el=$(b.dataset.clear); el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); syncClearX();
+if(b.dataset.clear==='banNo'){$('vendorInfo').style.display='none';$('banStatus').className='ocrstatus';window._vendorBoss='';window._vendorCap='';}
+}));
+syncClearX();
+
+/* clear all */
+$('clearAllBtn').addEventListener('click',()=>{
+document.querySelectorAll('input,select,textarea').forEach(el=>{el.value='';});
+fillBrands(); fillSeries();
+const defaults={category:['新車'],leaseType:['純租'],term:['36'],usedInvoice:[]};
+Object.keys(defaults).forEach(id=>{
+document.querySelectorAll('#'+id+' button').forEach(b=>{
+const on=defaults[id].includes(b.dataset.v);
+b.classList.toggle('on',on);
+b.setAttribute('aria-pressed',on?'true':'false');
+});
+});
+syncUsedInvoice(); syncMileage(); syncClearX();
+$('vendorInfo').style.display='none'; $('banStatus').className='ocrstatus'; $('banWarn').className='warn';
+window._vendorBoss=''; window._vendorCap='';
+$('cardRemove').click();
+$('summaryCard').className='card';
+$('results').className='results'; $('priceResults').className='results';
+window.scrollTo({top:0,behavior:'smooth'});
 });
 
 /* init: no default vehicle */
