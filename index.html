@@ -370,7 +370,10 @@ body{background:#fff;color:#111}
 <div class="field"><label>貨物稅</label>
 <div class="seg" id="rTax"><button type="button" data-v="有勾貨物稅">有勾貨物稅</button></div></div>
 </div>
+<div class="grid2">
+<div class="field"><label for="rRent">租金（元）</label><input id="rRent" type="number" inputmode="numeric"></div>
 <div class="field"><label for="rIrr">IRR（%）＊必填</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
+</div>
 <div class="field"><label for="rNote">備註</label><textarea id="rNote" rows="3" autocomplete="off" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical"></textarea></div>
 <button class="btn" id="rGoBtn" type="button">完成，產生文字</button>
 </section>
@@ -861,7 +864,7 @@ $('rDepositPct').textContent=pct?'保證金比率：'+pct+'（保證金／'+depo
 }
 ['rDeposit','rListPrice','rPrice'].forEach(id=>$(id).addEventListener('input',syncDepositPct));
 $('rClearBtn').addEventListener('click',()=>{
-['rClient','rModel','rListPrice','rPrice','rIrr','rNote'].forEach(id=>$(id).value='');
+['rClient','rModel','rListPrice','rPrice','rRent','rIrr','rNote'].forEach(id=>$(id).value='');
 ['rDeposit','rAcc','rBody','rPrep','rComm','rDiff'].forEach(id=>$(id).value='');
 ['rCategory','rType','rTerm','rPlate','rTax'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.classList.remove('on')));
 $('rDepositPct').textContent='';
@@ -895,6 +898,7 @@ const lines=[
 '整備費　:'+fmt(num('rPrep')),
 '傭　　金:'+fmt(num('rComm')),
 '撥差選號:'+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
+...($('rRent').value.trim()?['租　　金:'+fmt(num('rRent'))]:[]),
 'IRR　　:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
 ...($('rNote').value.trim()?['備註　　:'+$('rNote').value.trim()]:[]),
 ];
