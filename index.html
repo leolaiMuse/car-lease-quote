@@ -339,6 +339,7 @@ body{background:#fff;color:#111}
 <section class="card">
 <h2>報價結果</h2>
 <p class="hint">報價完把資料 key 進來，按完成自動產生格式文字，複製貼上即可。</p>
+<button type="button" class="clearall" id="rClearBtn" style="margin:0 0 14px">全部清除</button>
 <div class="grid2">
 <div class="field"><label for="rClient">客戶名</label><input id="rClient" type="text" autocomplete="off"></div>
 <div class="field"><label for="rModel">車型</label><input id="rModel" type="text" autocomplete="off"></div>
@@ -842,6 +843,14 @@ const pct=depositPct();
 $('rDepositPct').textContent=pct?'保證金比率：'+pct+'（保證金／車牌價）':'';
 }
 ['rDeposit','rListPrice'].forEach(id=>$(id).addEventListener('input',syncDepositPct));
+$('rClearBtn').addEventListener('click',()=>{
+['rClient','rModel','rListPrice','rPrice','rIrr','rNote'].forEach(id=>$(id).value='');
+['rDeposit','rAcc','rBody','rPrep','rComm','rDiff'].forEach(id=>$(id).value='0');
+['rCategory','rType','rTerm','rPlate','rTax'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.classList.remove('on')));
+$('rDepositPct').textContent='';
+$('rSummaryCard').className='card';
+window.scrollTo({top:0,behavior:'smooth'});
+});
 $('rGoBtn').addEventListener('click',()=>{
 const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
 const lines=[
