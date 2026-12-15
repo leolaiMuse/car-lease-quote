@@ -961,8 +961,7 @@ return [
 '整備費　:'+fmt(n('prep')),
 '傭　　金:'+fmt(n('comm')),
 '撥差選號:'+[v.plate||'','撥差'+n('diff'),v.tax||''].filter(Boolean).join('，'),
-...(v.rent?['租　　金:'+fmt(n('rent'))]:[]),
-'IRR　　:'+(v.irr||'')+'%',
+(v.rent?'租　　金:'+fmt(n('rent'))+'，':'')+'IRR　　:'+(v.irr||'')+'%',
 ];
 }):[
 '配　　件:'+fmt(num('rAcc')),
@@ -970,8 +969,7 @@ return [
 '整備費　:'+fmt(num('rPrep')),
 '傭　　金:'+fmt(num('rComm')),
 '撥差選號:'+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
-...($('rRent').value.trim()?['租　　金:'+fmt(num('rRent'))]:[]),
-'IRR　　:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
+($('rRent').value.trim()?'租　　金:'+fmt(num('rRent'))+'，':'')+'IRR　　:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
 ]),
 ...($('rNote').value.trim()?['備註　　:'+$('rNote').value.trim()]:[]),
 ];
