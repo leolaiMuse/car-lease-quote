@@ -370,7 +370,7 @@ body{background:#fff;color:#111}
 <div class="field"><label>貨物稅</label>
 <div class="seg" id="rTax"><button type="button" data-v="有勾貨物稅">有勾貨物稅</button></div></div>
 </div>
-<div class="field"><label for="rIrr">IRR（%）</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
+<div class="field"><label for="rIrr">IRR（%）＊必填</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
 <div class="field"><label for="rNote">備註</label><textarea id="rNote" rows="3" autocomplete="off" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical"></textarea></div>
 <button class="btn" id="rGoBtn" type="button">完成，產生文字</button>
 </section>
@@ -877,6 +877,7 @@ if(!selected('rTerm').length)missing.push(['期數','rTerm']);
 if(!$('rPrice').value.trim())missing.push(['購入價','rPrice']);
 if(!$('rDeposit').value.trim())missing.push(['保證金','rDeposit']);
 if(!$('rDiff').value.trim())missing.push(['撥差','rDiff']);
+if(!$('rIrr').value.trim())missing.push(['IRR','rIrr']);
 if(missing.length){
 alert('以下必填還沒填：'+missing.map(m=>m[0]).join('、'));
 $(missing[0][1]).scrollIntoView({behavior:'smooth',block:'center'});
