@@ -343,15 +343,15 @@ body{background:#fff;color:#111}
 <div class="field"><label for="rClient">客戶名</label><input id="rClient" type="text" autocomplete="off"></div>
 <div class="field"><label for="rModel">車型</label><input id="rModel" type="text" autocomplete="off"></div>
 </div>
-<div class="field"><label>案件分類</label>
+<div class="field"><label>案件分類（可複選）</label>
 <div class="seg cat" id="rCategory"><button type="button" data-v="新車">新車</button><button type="button" data-v="中古車">中古車</button><button type="button" data-v="優化">優化</button><button type="button" data-v="續租">續租</button></div></div>
-<div class="field"><label>租賃型態</label>
+<div class="field"><label>租賃型態（可複選）</label>
 <div class="seg" id="rType"><button type="button" data-v="營租含修">營租含修</button><button type="button" data-v="營租不含修">營租不含修</button></div></div>
-<div class="field"><label>期數</label>
+<div class="field"><label>期數（可複選）</label>
 <div class="seg terms" id="rTerm"><button type="button" data-v="12">12期</button><button type="button" data-v="24">24期</button><button type="button" data-v="36">36期</button><button type="button" data-v="48">48期</button><button type="button" data-v="60">60期</button><button type="button" data-v="72">72期</button></div></div>
 <div class="field"><label for="rListPrice">車牌價（元）</label><input id="rListPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rPrice">購入價（元）</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
-<div class="field"><label for="rDeposit">保證金（元）</label><input id="rDeposit" type="number" inputmode="numeric" value="0"></div>
+<div class="field"><label for="rDeposit">保證金（元）</label><input id="rDeposit" type="number" inputmode="numeric" value="0"><p class="hint" id="rDepositPct" style="margin:6px 0 0"></p></div>
 <div class="grid2">
 <div class="field"><label for="rAcc">配件（元）</label><input id="rAcc" type="number" inputmode="numeric" value="0"></div>
 <div class="field"><label for="rBody">車體配件（元）</label><input id="rBody" type="number" inputmode="numeric" value="0"></div>
@@ -366,6 +366,7 @@ body{background:#fff;color:#111}
 <div class="seg" id="rTax"><button type="button" data-v="有勾貨物稅">有勾</button><button type="button" data-v="沒勾貨物稅">沒勾</button></div></div>
 </div>
 <div class="field"><label for="rIrr">IRR（%）</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
+<div class="field"><label for="rNote">備註</label><textarea id="rNote" rows="3" autocomplete="off" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical"></textarea></div>
 <button class="btn" id="rGoBtn" type="button">完成，產生文字</button>
 </section>
 <section class="card" id="rSummaryCard">
@@ -830,21 +831,32 @@ window.scrollTo({top:0});
 }
 $('tabQuoteBtn').addEventListener('click',()=>showTab(false));
 $('tabResultBtn').addEventListener('click',()=>showTab(true));
-seg('rPlate','rPlate'); seg('rTax','rTax'); seg('rCategory','rCategory'); seg('rType','rType'); seg('rTerm','rTerm');
+seg('rPlate','rPlate'); seg('rTax','rTax'); segMulti('rCategory'); segMulti('rType'); segMulti('rTerm');
+function depositPct(){
+const dep=parseFloat($('rDeposit').value), list=parseFloat($('rListPrice').value);
+if(!dep||!list)return '';
+return (dep/list*100).toFixed(2).replace(/\.?0+$/,'')+'%';
+}
+function syncDepositPct(){
+const pct=depositPct();
+$('rDepositPct').textContent=pct?'保證金比率：'+pct+'（保證金／車牌價）':'';
+}
+['rDeposit','rListPrice'].forEach(id=>$(id).addEventListener('input',syncDepositPct));
 $('rGoBtn').addEventListener('click',()=>{
 const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
 const lines=[
-'客戶名:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory')[0]?' 租賃型態'+selected('rCategory')[0]:''),
-'租賃型態:'+(selected('rType')[0]||'')+(selected('rTerm')[0]?' '+selected('rTerm')[0]+'期':''),
+'客戶名:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory').length?' 租賃型態'+selected('rCategory').join('、'):''),
+'租賃型態:'+selected('rType').join('、')+(selected('rTerm').length?' '+selected('rTerm').map(tm=>tm+'期').join('、'):''),
 '車牌價:'+fmt(num('rListPrice')),
 '購入價:'+fmt(num('rPrice')),
-'保證金:'+fmt(num('rDeposit')),
+'保證金:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':''),
 '配    件:'+fmt(num('rAcc')),
 '車體配件:'+fmt(num('rBody')),
 '整備費:'+fmt(num('rPrep')),
 '傭    金:'+fmt(num('rComm')),
 '撥差選號: '+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
 'IRR:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
+...($('rNote').value.trim()?['備註:'+$('rNote').value.trim()]:[]),
 ];
 $('rSummaryText').textContent=lines.join('\n');
 $('rSummaryCard').className='card show';
