@@ -350,7 +350,7 @@ body{background:#fff;color:#111}
 </div>
 <div class="field"><label>案件分類（可複選）＊必填</label>
 <div class="seg cat" id="rCategory"><button type="button" data-v="新車">新車</button><button type="button" data-v="中古車">中古車</button><button type="button" data-v="優化">優化</button><button type="button" data-v="續租">續租</button></div></div>
-<div class="field"><label>租賃型態（可複選）＊必填</label>
+<div class="field"><label>租賃型態＊必填</label>
 <div class="seg" id="rType"><button type="button" data-v="營租含修">營租含修</button><button type="button" data-v="營租不含修">營租不含修</button></div></div>
 <div class="field"><label>期數（可複選）＊必填</label>
 <div class="seg terms" id="rTerm"><button type="button" data-v="12">12期</button><button type="button" data-v="24">24期</button><button type="button" data-v="36">36期</button><button type="button" data-v="48">48期</button><button type="button" data-v="60">60期</button><button type="button" data-v="72">72期</button></div></div>
@@ -836,7 +836,7 @@ window.scrollTo({top:0});
 }
 $('tabQuoteBtn').addEventListener('click',()=>showTab(false));
 $('tabResultBtn').addEventListener('click',()=>showTab(true));
-seg('rPlate','rPlate'); segMulti('rTax'); segMulti('rCategory'); segMulti('rType'); segMulti('rTerm');
+seg('rPlate','rPlate'); segMulti('rTax'); segMulti('rCategory'); seg('rType','rType'); segMulti('rTerm');
 function depositPct(){
 const dep=parseFloat($('rDeposit').value), list=parseFloat($('rListPrice').value);
 if(!dep||!list)return '';
