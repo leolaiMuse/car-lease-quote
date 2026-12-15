@@ -836,17 +836,30 @@ window.scrollTo({top:0});
 }
 $('tabQuoteBtn').addEventListener('click',()=>showTab(false));
 $('tabResultBtn').addEventListener('click',()=>showTab(true));
-seg('rPlate','rPlate'); segMulti('rTax'); segMulti('rCategory'); seg('rType','rType'); segMulti('rTerm');
+seg('rPlate','rPlate'); segMulti('rTax'); document.querySelectorAll('#rCategory button').forEach(b=>b.addEventListener('click',()=>{
+const v=b.dataset.v, was=b.classList.contains('on');
+if(v==='新車'||v==='中古車'){
+document.querySelectorAll('#rCategory button').forEach(x=>x.classList.remove('on'));
+if(!was)b.classList.add('on');
+}else{
+document.querySelectorAll('#rCategory button').forEach(x=>{if(x.dataset.v==='新車'||x.dataset.v==='中古車')x.classList.remove('on');});
+b.classList.toggle('on');
+}
+syncDepositPct();
+})); seg('rType','rType'); segMulti('rTerm');
+function depositBase(){
+return selected('rCategory').includes('新車')?['車牌價',parseFloat($('rListPrice').value)]:['購入價',parseFloat($('rPrice').value)];
+}
 function depositPct(){
-const dep=parseFloat($('rDeposit').value), list=parseFloat($('rListPrice').value);
-if(!dep||!list)return '';
-return (dep/list*100).toFixed(2).replace(/\.?0+$/,'')+'%';
+const dep=parseFloat($('rDeposit').value), base=depositBase()[1];
+if(!dep||!base)return '';
+return (dep/base*100).toFixed(2).replace(/\.?0+$/,'')+'%';
 }
 function syncDepositPct(){
 const pct=depositPct();
-$('rDepositPct').textContent=pct?'保證金比率：'+pct+'（保證金／車牌價）':'';
+$('rDepositPct').textContent=pct?'保證金比率：'+pct+'（保證金／'+depositBase()[0]+'）':'';
 }
-['rDeposit','rListPrice'].forEach(id=>$(id).addEventListener('input',syncDepositPct));
+['rDeposit','rListPrice','rPrice'].forEach(id=>$(id).addEventListener('input',syncDepositPct));
 $('rClearBtn').addEventListener('click',()=>{
 ['rClient','rModel','rListPrice','rPrice','rIrr','rNote'].forEach(id=>$(id).value='');
 ['rDeposit','rAcc','rBody','rPrep','rComm','rDiff'].forEach(id=>$(id).value='');
