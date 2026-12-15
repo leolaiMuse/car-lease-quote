@@ -364,7 +364,7 @@ body{background:#fff;color:#111}
 <div class="grid2">
 <div class="field"><label for="rDiff">撥差</label><input id="rDiff" type="number" inputmode="numeric" value="0"></div>
 <div class="field"><label>貨物稅</label>
-<div class="seg" id="rTax"><button type="button" data-v="有勾貨物稅">有勾</button><button type="button" data-v="沒勾貨物稅">沒勾</button></div></div>
+<div class="seg" id="rTax"><button type="button" data-v="有勾貨物稅">有勾貨物稅</button></div></div>
 </div>
 <div class="field"><label for="rIrr">IRR（%）</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
 <div class="field"><label for="rNote">備註</label><textarea id="rNote" rows="3" autocomplete="off" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical"></textarea></div>
@@ -832,7 +832,7 @@ window.scrollTo({top:0});
 }
 $('tabQuoteBtn').addEventListener('click',()=>showTab(false));
 $('tabResultBtn').addEventListener('click',()=>showTab(true));
-seg('rPlate','rPlate'); seg('rTax','rTax'); segMulti('rCategory'); segMulti('rType'); segMulti('rTerm');
+seg('rPlate','rPlate'); segMulti('rTax'); segMulti('rCategory'); segMulti('rType'); segMulti('rTerm');
 function depositPct(){
 const dep=parseFloat($('rDeposit').value), list=parseFloat($('rListPrice').value);
 if(!dep||!list)return '';
