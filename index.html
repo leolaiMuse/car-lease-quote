@@ -854,18 +854,18 @@ window.scrollTo({top:0,behavior:'smooth'});
 $('rGoBtn').addEventListener('click',()=>{
 const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
 const lines=[
-'客戶名:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory').length?' 租賃型態'+selected('rCategory').join('、'):''),
+'客戶名　:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory').length?' 租賃型態'+selected('rCategory').join('、'):''),
 '租賃型態:'+selected('rType').join('、')+(selected('rTerm').length?' '+selected('rTerm').map(tm=>tm+'期').join('、'):''),
-'車牌價:'+fmt(num('rListPrice')),
-'購入價:'+fmt(num('rPrice')),
-'保證金:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':''),
-'配    件:'+fmt(num('rAcc')),
+'車牌價　:'+fmt(num('rListPrice')),
+'購入價　:'+fmt(num('rPrice')),
+'保證金　:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':''),
+'配　　件:'+fmt(num('rAcc')),
 '車體配件:'+fmt(num('rBody')),
-'整備費:'+fmt(num('rPrep')),
-'傭    金:'+fmt(num('rComm')),
-'撥差選號: '+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
-'IRR:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
-...($('rNote').value.trim()?['備註:'+$('rNote').value.trim()]:[]),
+'整備費　:'+fmt(num('rPrep')),
+'傭　　金:'+fmt(num('rComm')),
+'撥差選號:'+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
+'IRR　　:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
+...($('rNote').value.trim()?['備註　　:'+$('rNote').value.trim()]:[]),
 ];
 $('rSummaryText').textContent=lines.join('\n');
 $('rSummaryCard').className='card show';
