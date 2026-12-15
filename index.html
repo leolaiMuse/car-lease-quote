@@ -97,6 +97,9 @@ padding:16px;font:inherit;font-size:15px;line-height:1.9;white-space:pre-wrap;wo
 .clearwrap input{width:100%;padding-right:40px}
 .clearx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:var(--panel);color:var(--muted);font:inherit;font-size:16px;cursor:pointer;display:none;align-items:center;justify-content:center}
 .clearx.show{display:flex}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#111}
 .clearall{margin-top:12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;font-weight:900;padding:10px 18px;cursor:pointer}
 .banrow input{min-width:0;font-family:"IBM Plex Mono",monospace;letter-spacing:.14em}
 .lookupbtn{
@@ -137,10 +140,14 @@ body{background:#fff;color:#111}
 <header>
 <h1>車輛租賃<span class="accent">報價條件</span></h1>
 <p class="sub">請填寫以下報價條件，填完按「完成，顯示條件清單」，再複製清單傳回即可。</p>
+<div class="tabs">
+<button type="button" id="tabQuoteBtn" class="on">報價條件</button>
+<button type="button" id="tabResultBtn">報價結果</button>
+</div>
 <button type="button" class="clearall" id="clearAllBtn">全部清除</button>
 </header>
 
-<main>
+<main id="pageQuote">
 <section class="card">
 <h2><span class="step">1</span>廠商</h2>
 <p class="hint">填廠商公司名或統一編號都可以。輸入統編後按「查詢」，會自動帶入廠商名稱。</p>
@@ -325,6 +332,45 @@ body{background:#fff;color:#111}
 <div class="status"><span class="dot"></span><span id="statusText">已填好的條件如下，複製後傳回即可（修改條件後請再按一次上面的按鈕）</span></div>
 <pre id="summaryText"></pre>
 <button class="btn ghost" id="copyBtn" type="button">複製條件清單</button>
+</section>
+</main>
+
+<main id="pageResult" style="display:none">
+<section class="card">
+<h2>報價結果</h2>
+<p class="hint">報價完把資料 key 進來，按完成自動產生格式文字，複製貼上即可。</p>
+<div class="grid2">
+<div class="field"><label for="rClient">客戶名</label><input id="rClient" type="text" autocomplete="off"></div>
+<div class="field"><label for="rCategory">案件分類</label>
+<select id="rCategory"><option value="">請選擇</option><option>新車</option><option>中古車</option><option>優化</option><option>續租</option></select></div>
+</div>
+<div class="grid2">
+<div class="field"><label for="rType">租賃型態</label>
+<select id="rType"><option value="">請選擇</option><option>營租含修</option><option>營租不含修</option></select></div>
+<div class="field"><label for="rTerm">期數</label>
+<select id="rTerm"><option value="">請選擇</option><option value="12">12期</option><option value="24">24期</option><option value="36">36期</option><option value="48">48期</option><option value="60">60期</option><option value="72">72期</option></select></div>
+</div>
+<div class="field"><label for="rPrice">購入價（元）</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
+<div class="grid2">
+<div class="field"><label for="rAcc">配件（元）</label><input id="rAcc" type="number" inputmode="numeric" value="0"></div>
+<div class="field"><label for="rBody">車體配件（元）</label><input id="rBody" type="number" inputmode="numeric" value="0"></div>
+<div class="field"><label for="rPrep">整備費（元）</label><input id="rPrep" type="number" inputmode="numeric" value="0"></div>
+<div class="field"><label for="rComm">傭金（元）</label><input id="rComm" type="number" inputmode="numeric" value="0"></div>
+</div>
+<div class="field"><label>選號</label>
+<div class="seg" id="rPlate"><button type="button" data-v="有選號">有選號</button><button type="button" data-v="無選號">無選號</button></div></div>
+<div class="grid2">
+<div class="field"><label for="rDiff">撥差</label><input id="rDiff" type="number" inputmode="numeric" value="0"></div>
+<div class="field"><label>貨物稅</label>
+<div class="seg" id="rTax"><button type="button" data-v="有勾貨物稅">有勾</button><button type="button" data-v="沒勾貨物稅">沒勾</button></div></div>
+</div>
+<div class="field"><label for="rIrr">IRR（%）</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
+<button class="btn" id="rGoBtn" type="button">完成，產生文字</button>
+</section>
+<section class="card" id="rSummaryCard">
+<div class="status"><span class="dot"></span><span>產生好的文字如下，複製後貼上即可</span></div>
+<pre id="rSummaryText"></pre>
+<button class="btn ghost" id="rCopyBtn" type="button">複製文字</button>
 </section>
 </main>
 
@@ -517,9 +563,17 @@ if(ban.length!==8){say('請先輸入 8 碼統一編號。',true);return}
 say('查詢中…');
 try{
 let j=null,lastErr=null;
-for(let i=0;i<3&&!j;i++){
-try{const r=await fetch('https://company.g0v.ronny.tw/api/show/'+ban);j=await r.json();}
-catch(e){lastErr=e;await new Promise(res=>setTimeout(res,800));}
+/* the lookup source occasionally returns an empty reply, so retry with
+   backoff and a per-attempt timeout instead of failing on the first miss */
+for(let i=0;i<6&&!j;i++){
+try{
+const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),6000);
+const r=await fetch('https://company.g0v.ronny.tw/api/show/'+ban,{signal:ctl.signal});
+clearTimeout(timer);
+if(!r.ok)throw new Error('HTTP '+r.status);
+j=await r.json();
+if(!j||!j.data)j=null;
+}catch(e){lastErr=e;await new Promise(res=>setTimeout(res,600*(i+1)));}
 }
 if(!j)throw lastErr||new Error('fetch failed');
 const d=j.data||{};
@@ -762,6 +816,47 @@ btn.textContent='✓ 已複製，貼到 LINE / 訊息即可';
 setTimeout(()=>btn.textContent='複製條件清單',2600);
 });
 
+
+
+/* tabs */
+function showTab(result){
+$('pageQuote').style.display=result?'none':'';
+$('pageResult').style.display=result?'':'none';
+$('tabQuoteBtn').classList.toggle('on',!result);
+$('tabResultBtn').classList.toggle('on',result);
+$('clearAllBtn').style.display=result?'none':'';
+window.scrollTo({top:0});
+}
+$('tabQuoteBtn').addEventListener('click',()=>showTab(false));
+$('tabResultBtn').addEventListener('click',()=>showTab(true));
+seg('rPlate','rPlate'); seg('rTax','rTax');
+$('rGoBtn').addEventListener('click',()=>{
+const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
+const lines=[
+'客戶名:'+$('rClient').value.trim()+($('rCategory').value?' 租賃型態'+$('rCategory').value:''),
+'租賃型態:'+$('rType').value+($('rTerm').value?' '+$('rTerm').value+'期':''),
+'購入價:'+fmt(num('rPrice')),
+'配    件:'+fmt(num('rAcc')),
+'車體配件:'+fmt(num('rBody')),
+'整備費:'+fmt(num('rPrep')),
+'傭    金:'+fmt(num('rComm')),
+'撥差選號: '+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
+'IRR:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
+];
+$('rSummaryText').textContent=lines.join('\n');
+$('rSummaryCard').className='card show';
+$('rSummaryCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('rCopyBtn').addEventListener('click',async()=>{
+const txt=$('rSummaryText').textContent, btn=$('rCopyBtn');
+try{await navigator.clipboard.writeText(txt);}
+catch(e){
+const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+ta.select();document.execCommand('copy');ta.remove();
+}
+btn.textContent='✓ 已複製';
+setTimeout(()=>btn.textContent='複製文字',2600);
+});
 
 /* clear X inside vendor name / tax id */
 function syncClearX(){
