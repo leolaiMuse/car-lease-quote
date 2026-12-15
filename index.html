@@ -946,7 +946,7 @@ return;
 }
 const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
 const lines=[
-'客戶名　:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory').length?' 租賃型態'+selected('rCategory').join('、'):''),
+'客戶名　:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory').length?' '+selected('rCategory').join('、'):''),
 '租賃型態:'+selected('rType').join('、')+(selected('rTerm').length?' '+selected('rTerm').map(tm=>tm+'期').join('、'):''),
 '車牌價　:'+fmt(num('rListPrice')),
 '購入價　:'+fmt(num('rPrice')),
