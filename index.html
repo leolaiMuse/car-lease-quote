@@ -84,8 +84,8 @@ font:inherit;font-size:17px;font-weight:900;background:var(--amber);color:var(--
 }
 .btn:active{filter:brightness(.94)}
 .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-size:15px;min-height:48px;margin-top:12px}
-#summaryCard{display:none}
-#summaryCard.show{display:block}
+#summaryCard,#rSummaryCard{display:none}
+#summaryCard.show,#rSummaryCard.show{display:block}
 .status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
 #summaryText{
@@ -919,7 +919,7 @@ $('rSplit').addEventListener('change',syncRSplit);
 $('rClearBtn').addEventListener('click',()=>{
 ['rClient','rModel','rListPrice','rPrice','rRent','rIrr','rNote'].forEach(id=>$(id).value='');
 ['rDeposit','rAcc','rBody','rPrep','rComm','rDiff'].forEach(id=>$(id).value='');
-['rCategory','rType','rTerm','rPlate','rTax'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.classList.remove('on')));
+['rCategory','rType','rTerm','rPlate','rTax'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false');}));
 $('rDepositPct').textContent=''; window._rSplitVals={}; $('rSplitWrap').dataset.key=''; $('rSplit').checked=false; syncRSplit();
 $('rSummaryCard').className='card';
 window.scrollTo({top:0,behavior:'smooth'});
