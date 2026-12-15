@@ -356,7 +356,7 @@ body{background:#fff;color:#111}
 <div class="seg terms" id="rTerm"><button type="button" data-v="12">12期</button><button type="button" data-v="24">24期</button><button type="button" data-v="36">36期</button><button type="button" data-v="48">48期</button><button type="button" data-v="60">60期</button><button type="button" data-v="72">72期</button></div></div>
 <div class="field"><label for="rListPrice">車牌價（元）</label><input id="rListPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rPrice">購入價（元）＊必填</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
-<div class="field"><label for="rDeposit">保證金（元）＊必填</label><input id="rDeposit" type="number" inputmode="numeric"><p class="hint" id="rDepositPct" style="margin:6px 0 0"></p></div>
+<div class="field" id="rDepositWrap"><label for="rDeposit">保證金（元）＊必填</label><input id="rDeposit" type="number" inputmode="numeric"><p class="hint" id="rDepositPct" style="margin:6px 0 0"></p></div>
 <label id="rSplitLabel" style="display:none;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;cursor:pointer"><input id="rSplit" type="checkbox" style="width:22px;height:22px;accent-color:var(--amber)">各組合保證金以下成本不同，分開填</label>
 <div id="rSplitWrap" style="display:none"></div>
 <div id="rCommonCost">
@@ -887,7 +887,7 @@ const v=window._rSplitVals[g]||{};
 const tog=(f,val,label)=>'<button type="button" class="r-split-toggle'+(v[f]===val?' on':'')+'" data-g="'+g+'" data-f="'+f+'" data-v="'+val+'">'+label+'</button>';
 return '<div style="background:var(--panel);border:2px solid #f5c518;border-radius:12px;padding:12px;margin-bottom:12px">'
 +'<p class="hint" style="margin:0 0 8px"><b>'+g+'</b></p>'
-+'<div class="grid2">'+fld(g,'acc','配件（元）')+fld(g,'body','車體配件（元）')+fld(g,'prep','整備費（元）')+fld(g,'comm','傭金（元）')+'</div>'
++'<div class="grid2">'+fld(g,'deposit','保證金（元）＊必填')+fld(g,'acc','配件（元）')+fld(g,'body','車體配件（元）')+fld(g,'prep','整備費（元）')+fld(g,'comm','傭金（元）')+'</div>'
 +'<div class="field"><label>選號</label><div class="seg">'+tog('plate','有選號','有選號')+tog('plate','無選號','無選號')+'</div></div>'
 +'<div class="grid2">'+fld(g,'diff','撥差＊必填')
 +'<div class="field"><label>貨物稅</label><div class="seg">'+tog('tax','有勾貨物稅','有勾貨物稅')+'</div></div></div>'
@@ -911,6 +911,7 @@ const on=rSplitActive();
 if(on)buildRSplit();
 $('rSplitWrap').style.display=on?'block':'none';
 $('rCommonCost').style.display=on?'none':'';
+$('rDepositWrap').style.display=on?'none':'';
 }
 $('rSplit').addEventListener('change',syncRSplit);
 ['rCategory','rType','rTerm'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',syncRSplit)));
@@ -930,9 +931,10 @@ if(!selected('rCategory').length)missing.push(['案件分類','rCategory']);
 if(!selected('rType').length)missing.push(['租賃型態','rType']);
 if(!selected('rTerm').length)missing.push(['期數','rTerm']);
 if(!$('rPrice').value.trim())missing.push(['購入價','rPrice']);
-if(!$('rDeposit').value.trim())missing.push(['保證金','rDeposit']);
+if(!rSplitActive()&&!$('rDeposit').value.trim())missing.push(['保證金','rDeposit']);
 if(rSplitActive()){
 rGroups().forEach(g=>{const v=window._rSplitVals[g]||{};
+if(!v.deposit)missing.push([g+'保證金','rSplitWrap']);
 if(!v.diff)missing.push([g+'撥差','rSplitWrap']);
 if(!v.irr)missing.push([g+'IRR','rSplitWrap']);});
 }else{
@@ -950,12 +952,15 @@ const lines=[
 '租賃型態:'+selected('rType').join('、')+(selected('rTerm').length?' '+selected('rTerm').map(tm=>tm+'期').join('、'):''),
 '車牌價　:'+fmt(num('rListPrice')),
 '購入價　:'+fmt(num('rPrice')),
-'保證金　:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':''),
+...(rSplitActive()?[]:['保證金　:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':'')]),
 ...(rSplitActive()?rGroups().flatMap(g=>{
 const v=window._rSplitVals[g]||{};
 const n=f=>v[f]?+v[f]:0;
+const base=g.startsWith('新車')?parseFloat($('rListPrice').value):parseFloat($('rPrice').value);
+const dpct=(v.deposit&&base)?'（'+(v.deposit/base*100).toFixed(2).replace(/\.?0+$/,'')+'%）':'';
 return [
 '【'+g+'】',
+'保證金　:'+fmt(n('deposit'))+dpct,
 '配　　件:'+fmt(n('acc')),
 '車體配件:'+fmt(n('body')),
 '整備費　:'+fmt(n('prep')),
