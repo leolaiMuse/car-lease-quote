@@ -350,6 +350,7 @@ body{background:#fff;color:#111}
 <div class="field"><label for="rTerm">期數</label>
 <select id="rTerm"><option value="">請選擇</option><option value="12">12期</option><option value="24">24期</option><option value="36">36期</option><option value="48">48期</option><option value="60">60期</option><option value="72">72期</option></select></div>
 </div>
+<div class="field"><label for="rListPrice">車牌價（元）</label><input id="rListPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rPrice">購入價（元）</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="grid2">
 <div class="field"><label for="rAcc">配件（元）</label><input id="rAcc" type="number" inputmode="numeric" value="0"></div>
@@ -835,6 +836,7 @@ const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
 const lines=[
 '客戶名:'+$('rClient').value.trim()+($('rCategory').value?' 租賃型態'+$('rCategory').value:''),
 '租賃型態:'+$('rType').value+($('rTerm').value?' '+$('rTerm').value+'期':''),
+'車牌價:'+fmt(num('rListPrice')),
 '購入價:'+fmt(num('rPrice')),
 '配    件:'+fmt(num('rAcc')),
 '車體配件:'+fmt(num('rBody')),
