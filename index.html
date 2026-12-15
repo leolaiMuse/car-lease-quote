@@ -357,6 +357,9 @@ body{background:#fff;color:#111}
 <div class="field"><label for="rListPrice">車牌價（元）</label><input id="rListPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rPrice">購入價（元）＊必填</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rDeposit">保證金（元）＊必填</label><input id="rDeposit" type="number" inputmode="numeric"><p class="hint" id="rDepositPct" style="margin:6px 0 0"></p></div>
+<label id="rSplitLabel" style="display:none;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;cursor:pointer"><input id="rSplit" type="checkbox" style="width:22px;height:22px;accent-color:var(--amber)">各組合保證金以下成本不同，分開填</label>
+<div id="rSplitWrap" style="display:none"></div>
+<div id="rCommonCost">
 <div class="grid2">
 <div class="field"><label for="rAcc">配件（元）</label><input id="rAcc" type="number" inputmode="numeric"></div>
 <div class="field"><label for="rBody">車體配件（元）</label><input id="rBody" type="number" inputmode="numeric"></div>
@@ -373,6 +376,7 @@ body{background:#fff;color:#111}
 <div class="grid2">
 <div class="field"><label for="rRent">租金（元）</label><input id="rRent" type="number" inputmode="numeric"></div>
 <div class="field"><label for="rIrr">IRR（%）＊必填</label><input id="rIrr" type="number" inputmode="decimal" step="0.01"></div>
+</div>
 </div>
 <div class="field"><label for="rNote">備註</label><textarea id="rNote" rows="3" autocomplete="off" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:vertical"></textarea></div>
 <button class="btn" id="rGoBtn" type="button">完成，產生文字</button>
@@ -863,11 +867,59 @@ const pct=depositPct();
 $('rDepositPct').textContent=pct?'保證金比率：'+pct+'（保證金／'+depositBase()[0]+'）':'';
 }
 ['rDeposit','rListPrice','rPrice'].forEach(id=>$(id).addEventListener('input',syncDepositPct));
+
+/* result split costs per combination */
+window._rSplitVals=window._rSplitVals||{};
+function rGroups(){
+const cats=selected('rCategory'), types=selected('rType'), terms=selected('rTerm');
+const dims=[cats,types,terms.map(t=>t+'期')].filter(d=>d.length);
+if(!dims.length)return [];
+return dims.reduce((acc,d)=>acc.flatMap(a=>d.map(x=>a?a+'・'+x:x)),['']);
+}
+function rSplitActive(){return rGroups().length>1&&$('rSplit').checked;}
+function buildRSplit(){
+const groups=rGroups(), key=groups.join('|');
+if($('rSplitWrap').dataset.key===key)return;
+$('rSplitWrap').dataset.key=key;
+const fld=(g,f,label,step)=>'<div class="field"><label>'+label+'</label><input class="r-split-input" data-g="'+g+'" data-f="'+f+'" type="number" inputmode="decimal" step="'+(step||'1')+'" value="'+((window._rSplitVals[g]||{})[f]||'')+'"></div>';
+$('rSplitWrap').innerHTML=groups.map(g=>{
+const v=window._rSplitVals[g]||{};
+const tog=(f,val,label)=>'<button type="button" class="r-split-toggle'+(v[f]===val?' on':'')+'" data-g="'+g+'" data-f="'+f+'" data-v="'+val+'">'+label+'</button>';
+return '<div style="background:var(--panel);border:2px solid #f5c518;border-radius:12px;padding:12px;margin-bottom:12px">'
++'<p class="hint" style="margin:0 0 8px"><b>'+g+'</b></p>'
++'<div class="grid2">'+fld(g,'acc','配件（元）')+fld(g,'body','車體配件（元）')+fld(g,'prep','整備費（元）')+fld(g,'comm','傭金（元）')+'</div>'
++'<div class="field"><label>選號</label><div class="seg">'+tog('plate','有選號','有選號')+tog('plate','無選號','無選號')+'</div></div>'
++'<div class="grid2">'+fld(g,'diff','撥差＊必填')
++'<div class="field"><label>貨物稅</label><div class="seg">'+tog('tax','有勾貨物稅','有勾貨物稅')+'</div></div></div>'
++'<div class="grid2">'+fld(g,'rent','租金（元）')+fld(g,'irr','IRR（%）＊必填','0.01')+'</div>'
++'</div>';
+}).join('');
+document.querySelectorAll('.r-split-input').forEach(el=>el.addEventListener('input',()=>{
+window._rSplitVals[el.dataset.g]=window._rSplitVals[el.dataset.g]||{};
+window._rSplitVals[el.dataset.g][el.dataset.f]=el.value;
+}));
+document.querySelectorAll('.r-split-toggle').forEach(el=>el.addEventListener('click',()=>{
+const v=window._rSplitVals[el.dataset.g]=window._rSplitVals[el.dataset.g]||{};
+const was=v[el.dataset.f]===el.dataset.v;
+v[el.dataset.f]=was?'':el.dataset.v;
+el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v[el.dataset.f]));
+}));
+}
+function syncRSplit(){
+$('rSplitLabel').style.display=rGroups().length>1?'flex':'none';
+const on=rSplitActive();
+if(on)buildRSplit();
+$('rSplitWrap').style.display=on?'block':'none';
+$('rCommonCost').style.display=on?'none':'';
+}
+$('rSplit').addEventListener('change',syncRSplit);
+['rCategory','rType','rTerm'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',syncRSplit)));
+
 $('rClearBtn').addEventListener('click',()=>{
 ['rClient','rModel','rListPrice','rPrice','rRent','rIrr','rNote'].forEach(id=>$(id).value='');
 ['rDeposit','rAcc','rBody','rPrep','rComm','rDiff'].forEach(id=>$(id).value='');
 ['rCategory','rType','rTerm','rPlate','rTax'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.classList.remove('on')));
-$('rDepositPct').textContent='';
+$('rDepositPct').textContent=''; window._rSplitVals={}; $('rSplitWrap').dataset.key=''; $('rSplit').checked=false; syncRSplit();
 $('rSummaryCard').className='card';
 window.scrollTo({top:0,behavior:'smooth'});
 });
@@ -879,8 +931,14 @@ if(!selected('rType').length)missing.push(['租賃型態','rType']);
 if(!selected('rTerm').length)missing.push(['期數','rTerm']);
 if(!$('rPrice').value.trim())missing.push(['購入價','rPrice']);
 if(!$('rDeposit').value.trim())missing.push(['保證金','rDeposit']);
+if(rSplitActive()){
+rGroups().forEach(g=>{const v=window._rSplitVals[g]||{};
+if(!v.diff)missing.push([g+'撥差','rSplitWrap']);
+if(!v.irr)missing.push([g+'IRR','rSplitWrap']);});
+}else{
 if(!$('rDiff').value.trim())missing.push(['撥差','rDiff']);
 if(!$('rIrr').value.trim())missing.push(['IRR','rIrr']);
+}
 if(missing.length){
 alert('以下必填還沒填：'+missing.map(m=>m[0]).join('、'));
 $(missing[0][1]).scrollIntoView({behavior:'smooth',block:'center'});
@@ -893,6 +951,20 @@ const lines=[
 '車牌價　:'+fmt(num('rListPrice')),
 '購入價　:'+fmt(num('rPrice')),
 '保證金　:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':''),
+...(rSplitActive()?rGroups().flatMap(g=>{
+const v=window._rSplitVals[g]||{};
+const n=f=>v[f]?+v[f]:0;
+return [
+'【'+g+'】',
+'配　　件:'+fmt(n('acc')),
+'車體配件:'+fmt(n('body')),
+'整備費　:'+fmt(n('prep')),
+'傭　　金:'+fmt(n('comm')),
+'撥差選號:'+[v.plate||'','撥差'+n('diff'),v.tax||''].filter(Boolean).join('，'),
+...(v.rent?['租　　金:'+fmt(n('rent'))]:[]),
+'IRR　　:'+(v.irr||'')+'%',
+];
+}):[
 '配　　件:'+fmt(num('rAcc')),
 '車體配件:'+fmt(num('rBody')),
 '整備費　:'+fmt(num('rPrep')),
@@ -900,6 +972,7 @@ const lines=[
 '撥差選號:'+[selected('rPlate')[0]||'', '撥差'+num('rDiff'), selected('rTax')[0]||''].filter(Boolean).join('，'),
 ...($('rRent').value.trim()?['租　　金:'+fmt(num('rRent'))]:[]),
 'IRR　　:'+($('rIrr').value.trim()?$('rIrr').value.trim()+'%':''),
+]),
 ...($('rNote').value.trim()?['備註　　:'+$('rNote').value.trim()]:[]),
 ];
 $('rSummaryText').textContent=lines.join('\n');
