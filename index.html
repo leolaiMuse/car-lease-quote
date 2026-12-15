@@ -341,15 +341,14 @@ body{background:#fff;color:#111}
 <p class="hint">報價完把資料 key 進來，按完成自動產生格式文字，複製貼上即可。</p>
 <div class="grid2">
 <div class="field"><label for="rClient">客戶名</label><input id="rClient" type="text" autocomplete="off"></div>
-<div class="field"><label for="rCategory">案件分類</label>
-<select id="rCategory"><option value="">請選擇</option><option>新車</option><option>中古車</option><option>優化</option><option>續租</option></select></div>
+<div class="field"><label for="rModel">車型</label><input id="rModel" type="text" autocomplete="off"></div>
 </div>
-<div class="grid2">
-<div class="field"><label for="rType">租賃型態</label>
-<select id="rType"><option value="">請選擇</option><option>營租含修</option><option>營租不含修</option></select></div>
-<div class="field"><label for="rTerm">期數</label>
-<select id="rTerm"><option value="">請選擇</option><option value="12">12期</option><option value="24">24期</option><option value="36">36期</option><option value="48">48期</option><option value="60">60期</option><option value="72">72期</option></select></div>
-</div>
+<div class="field"><label>案件分類</label>
+<div class="seg cat" id="rCategory"><button type="button" data-v="新車">新車</button><button type="button" data-v="中古車">中古車</button><button type="button" data-v="優化">優化</button><button type="button" data-v="續租">續租</button></div></div>
+<div class="field"><label>租賃型態</label>
+<div class="seg" id="rType"><button type="button" data-v="營租含修">營租含修</button><button type="button" data-v="營租不含修">營租不含修</button></div></div>
+<div class="field"><label>期數</label>
+<div class="seg terms" id="rTerm"><button type="button" data-v="12">12期</button><button type="button" data-v="24">24期</button><button type="button" data-v="36">36期</button><button type="button" data-v="48">48期</button><button type="button" data-v="60">60期</button><button type="button" data-v="72">72期</button></div></div>
 <div class="field"><label for="rListPrice">車牌價（元）</label><input id="rListPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rPrice">購入價（元）</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rDeposit">保證金（元）</label><input id="rDeposit" type="number" inputmode="numeric" value="0"></div>
@@ -831,12 +830,12 @@ window.scrollTo({top:0});
 }
 $('tabQuoteBtn').addEventListener('click',()=>showTab(false));
 $('tabResultBtn').addEventListener('click',()=>showTab(true));
-seg('rPlate','rPlate'); seg('rTax','rTax');
+seg('rPlate','rPlate'); seg('rTax','rTax'); seg('rCategory','rCategory'); seg('rType','rType'); seg('rTerm','rTerm');
 $('rGoBtn').addEventListener('click',()=>{
 const num=id=>{const v=$(id).value.trim();return v===''?0:+v;};
 const lines=[
-'客戶名:'+$('rClient').value.trim()+($('rCategory').value?' 租賃型態'+$('rCategory').value:''),
-'租賃型態:'+$('rType').value+($('rTerm').value?' '+$('rTerm').value+'期':''),
+'客戶名:'+$('rClient').value.trim()+($('rModel').value.trim()?' 車型:'+$('rModel').value.trim():'')+(selected('rCategory')[0]?' 租賃型態'+selected('rCategory')[0]:''),
+'租賃型態:'+(selected('rType')[0]||'')+(selected('rTerm')[0]?' '+selected('rTerm')[0]+'期':''),
 '車牌價:'+fmt(num('rListPrice')),
 '購入價:'+fmt(num('rPrice')),
 '保證金:'+fmt(num('rDeposit')),
