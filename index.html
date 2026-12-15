@@ -352,6 +352,7 @@ body{background:#fff;color:#111}
 </div>
 <div class="field"><label for="rListPrice">車牌價（元）</label><input id="rListPrice" type="number" inputmode="numeric" step="1000"></div>
 <div class="field"><label for="rPrice">購入價（元）</label><input id="rPrice" type="number" inputmode="numeric" step="1000"></div>
+<div class="field"><label for="rDeposit">保證金（元）</label><input id="rDeposit" type="number" inputmode="numeric" value="0"></div>
 <div class="grid2">
 <div class="field"><label for="rAcc">配件（元）</label><input id="rAcc" type="number" inputmode="numeric" value="0"></div>
 <div class="field"><label for="rBody">車體配件（元）</label><input id="rBody" type="number" inputmode="numeric" value="0"></div>
@@ -838,6 +839,7 @@ const lines=[
 '租賃型態:'+$('rType').value+($('rTerm').value?' '+$('rTerm').value+'期':''),
 '車牌價:'+fmt(num('rListPrice')),
 '購入價:'+fmt(num('rPrice')),
+'保證金:'+fmt(num('rDeposit')),
 '配    件:'+fmt(num('rAcc')),
 '車體配件:'+fmt(num('rBody')),
 '整備費:'+fmt(num('rPrep')),
