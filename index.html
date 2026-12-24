@@ -954,7 +954,7 @@ const lines=[
 '租賃型態:'+selected('rType').join('、')+(selected('rTerm').length?' '+selected('rTerm').map(tm=>tm+'期').join('、'):''),
 ...($('rListPrice').value.trim()?['車牌價　:'+fmt(num('rListPrice'))]:[]),
 '購入價　:'+fmt(num('rPrice')),
-...(rSplitActive()?[]:['保證金　:'+fmt(num('rDeposit'))+(depositPct()?'（'+depositPct()+'）':'')]),
+...(rSplitActive()?[]:['保證金　:'+fmt(num('rDeposit'))]),
 ...(rSplitActive()?rGroups().flatMap(g=>{
 const v=window._rSplitVals[g]||{};
 const n=f=>v[f]?+v[f]:0;
@@ -962,7 +962,7 @@ const base=g.startsWith('新車')?parseFloat($('rListPrice').value):parseFloat($
 const dpct=(v.deposit&&base)?'（'+(v.deposit/base*100).toFixed(2).replace(/\.?0+$/,'')+'%）':'';
 return [
 '【'+g+'】',
-'保證金　:'+fmt(n('deposit'))+dpct,
+'保證金　:'+fmt(n('deposit')),
 '配　　件:'+fmt(n('acc')),
 '車體配件:'+fmt(n('body')),
 '整備費　:'+fmt(n('prep')),
