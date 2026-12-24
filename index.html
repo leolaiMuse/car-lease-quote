@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
---bg:#0c1118; --panel:#141c26; --panel2:#1a2431; --line:#273646;
---text:#e9eff6; --muted:#95a8bc; --faint:#6d8199;
+--bg:#232f3f; --panel:#2b394c; --panel2:#36465c; --line:#4a5d74;
+--text:#f2f6fb; --muted:#b3c3d5; --faint:#93a7bc;
 --amber:#ffb020; --amber-d:#2a1e04; --teal:#2dd4bf; --green:#4ade80;
 --radius:14px;
 }
@@ -47,11 +47,11 @@ input[type=number]{font-family:"IBM Plex Mono",monospace}
 .unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:13px;pointer-events:none}
 .unit input{padding-right:44px}
 .searchwrap{position:relative;margin-bottom:12px}
-.results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#1d2938;border:1px solid var(--line);border-radius:12px;max-height:340px;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.5);display:none}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#36465c;border:1px solid var(--line);border-radius:12px;max-height:340px;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.5);display:none}
 .results.open{display:block}
-.results button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;border-bottom:1px solid #243243;color:var(--text);font:inherit;text-align:left;padding:9px 13px;cursor:pointer}
+.results button{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;border-bottom:1px solid #4a5d74;color:var(--text);font:inherit;text-align:left;padding:9px 13px;cursor:pointer}
 .results button:last-child{border-bottom:0}
-.results button:active,.results button:hover{background:#26364a}
+.results button:active,.results button:hover{background:#43576f}
 .results .rname{font-size:14px;font-weight:700;line-height:1.45}
 .results .rmeta{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right;line-height:1.5}
 .results .empty{padding:16px;color:var(--muted);font-size:14px}
